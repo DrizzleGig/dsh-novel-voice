@@ -12,9 +12,9 @@
 
 | 项目 | 内容 |
 |---|---|
-| 版本 | 0.4.2 |
+| 版本 | 0.4.3 |
 | 日期 | 2026-11-27 |
-| 发布状态 | 0.4.2 |
+| 发布状态 | 0.4.3 |
 | 包名 | `dsh-novel-voice` |
 | 许可证 | MIT |
 | 平台 | DeepSeek Harness（DSH） |
@@ -226,6 +226,12 @@ npm run check
 ### 许可证
 
 MIT License。
+
+## 和其他小说工具的区别
+
+- voice 管文风档案与句子层面的 AI 味；punctuation 只改标点、不改字词；kit 原生包含风格档案。
+- 通常先 voice 统一文风，再用 punctuation 做成稿标点。
+- **选型页**：<https://drizzlegig.github.io/dsh-novel-kit/>
 
 ## 共同作者
 
