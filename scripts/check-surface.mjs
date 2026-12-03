@@ -64,6 +64,8 @@ assert.doesNotMatch(client, /(?:文笔分|AI\s*味|相似度)\s*[:：]?\s*\d/)
 assert.ok(client.includes("role: 'dialog'"), 'sheet 缺 dialog 语义')
 assert.ok(client.includes("event.key === 'Escape'"), 'sheet 缺 Escape 关闭')
 assert.ok(client.includes("event.key !== 'Tab'"), 'sheet 缺 Tab 环绕')
+assert.ok(client.includes('brief.warnings'), '简报面板必须渲染 brief.warnings')
+assert.ok(client.includes("'低置信'"), 'provisional 档案必须在面板可见')
 
 const { toolDefinitions } = await import('../lib/tools.js')
 const tools = toolDefinitions()

@@ -481,7 +481,8 @@ window.__ModuleLoader__.load({
       return h('div', null,
         h(Card, { marked: true, style: { marginTop: 13 } },
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
-            h(Mono, null, 'L1 · 风格身份'), h(Tag, { tone: 'ok' }, '已确认'), h('span', { style: { flex: 1 } }),
+            h(Mono, null, 'L1 · 风格身份'), h(Tag, { tone: profile.status === 'confirmed' ? 'ok' : 'mark' }, profile.status === 'confirmed' ? '已确认' : '待确认'),
+            profile.provisional ? h(Tag, { tone: 'mark' }, '低置信') : null, h('span', { style: { flex: 1 } }),
             h(Mono, null, `v${profile.version}`)),
           h('div', { style: { fontFamily: T.serif, fontSize: 15.5, lineHeight: 1.7, letterSpacing: '.02em', marginTop: 7 } }, profile.identity?.summary ?? '还没有总则。'),
           h('div', { style: { display: 'flex', gap: 9, flexWrap: 'wrap', marginTop: 6 } },
@@ -1101,9 +1102,16 @@ window.__ModuleLoader__.load({
           h(Card, { marked: true },
             h('div', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
               h(Mono, null, `BRIEF · ${brief.scene ?? scene}`),
+              brief.sources?.provisional ? h(Tag, { tone: 'mark' }, '低置信') : null,
+              brief.sources?.status && brief.sources.status !== 'confirmed' ? h(Tag, { tone: 'mark' }, '未确认') : null,
               h('span', { style: { flex: 1 } }),
               h(Mono, null, `${brief.chars ?? 0} / 600 字`)),
             h('pre', { style: { margin: '8px 0 0', whiteSpace: 'pre-wrap', fontFamily: T.serif, fontSize: 11.3, lineHeight: 1.9, color: T.ink } }, brief.markdown ?? '')),
+          (Array.isArray(brief.warnings) ? brief.warnings : []).length
+            ? h('div', { style: { borderLeft: `2px solid ${T.mark}`, background: T.card2, padding: '7px 9px', marginTop: 8, fontSize: 9.2, lineHeight: 1.65, color: T.muted } },
+              h('div', { style: { color: T.mark, fontWeight: 600, marginBottom: 3 } }, '这份简报为什么不全'),
+              brief.warnings.map((warning, index) => h('div', { key: `${index}-${warning}`, style: { marginTop: index ? 3 : 0 } }, `· ${warning}`)))
+            : null,
           h('div', { style: { marginTop: 6, fontSize: 9, color: T.muted } }, `来自 ${brief.rules?.length ?? 0} 条规则 · 锚点 ${brief.anchors ?? 0} · 样段 ${brief.sample ?? 0} 字 · v${brief.sources?.profileVersion ?? '—'}`))
           : h(Empty, { icon: 'spark', title: brief?.message ?? '还没有可编译的简报', lines: ['先建立并确认档案，再回来生成。'] }))
     }
@@ -1122,6 +1130,10 @@ window.__ModuleLoader__.load({
             key: value, type: 'button', className: 'dsh-seg', onClick: () => setSourceType(value),
             style: { appearance: 'none', borderTop: 'none', borderLeft: 'none', flex: 1, padding: '6px 4px', cursor: 'pointer', fontFamily: T.sans, fontSize: 10, background: sourceType === value ? T.accentSoft : T.card, color: sourceType === value ? T.accent : T.muted, borderRight: `1px solid ${T.line}` },
           }, label))),
+        h('div', { style: { fontSize: 9, color: T.faint, lineHeight: 1.6, margin: '-4px 0 9px' } },
+          sourceType === 'own'
+            ? '「我的旧稿」会额外抽出 ≤400 字的【样段】，用来学“像你”；参考作品不产样段。'
+            : '「参考作品」只学写法，产出【语感】锚点；想要【样段】，把 3–5 万字自己的旧稿按「我的旧稿」再导入。'),
         h('div', { style: { border: `1px dashed ${T.line2}`, background: T.card, borderRadius: 2, padding: '16px 12px', textAlign: 'center' } },
           h('div', { style: { fontFamily: T.serif, fontSize: 13 } }, '把 TXT / MD 拖进来'),
           h('div', { style: { fontSize: 9, color: T.faint, marginTop: 4, lineHeight: 1.6 } }, '整本、多文件、文件夹都可以 · 单文件 ≤ 6 MB，一次 ≤ 20 MB'),
@@ -1209,7 +1221,14 @@ window.__ModuleLoader__.load({
         setMode(Boolean(result?.on))
       }, mode ? '创作风格已关' : '创作风格已开')
 
-      const makeBrief = () => setSheet({ kind: 'brief' })
+      const makeBrief = () => {
+        if (!snap?.profile) {
+          setTab('style')
+          setToast('还没有风格档案：先到「档案」页用模板建一份，再生成简报')
+          return
+        }
+        setSheet({ kind: 'brief' })
+      }
       const openMirror = () => setSheet({ kind: 'mirror' })
       const openEvidence = (filter) => setSheet({ kind: 'evidence', filter: filter ?? {} })
       const openHistory = () => setSheet({ kind: 'timeline' })
@@ -1369,7 +1388,7 @@ window.__ModuleLoader__.load({
           body),
         h('div', { style: { borderTop: `1px solid ${T.line}`, padding: '9px 16px 11px', background: T.bg } },
           h('div', { style: { display: 'flex', gap: 6 } },
-            h(Btn, { primary: true, onClick: makeBrief, disabled: !snap?.profile, style: { flex: 1 } }, h(Icon, { name: 'spark', size: 13 }), '生成文风简报'),
+            h(Btn, { primary: true, onClick: makeBrief, title: snap?.profile ? '生成写前简报' : '还没有档案；点击去「档案」页建一份', style: { flex: 1 } }, h(Icon, { name: 'spark', size: 13 }), '生成文风简报'),
             h(Btn, { ghost: true, onClick: openMirror }, '对照一段')),
           h('div', { style: { marginTop: 6, fontSize: 8.6, fontFamily: T.mono, color: T.faint, textAlign: 'center', letterSpacing: '.03em' } }, '写前 600 字 · 写后定位 · 只改命中那一句')),
         sheet ? (sheet.kind === 'brief' ? h(BriefSheet, { remote, sessionId, onClose: () => setSheet(null), onToast: setToast })

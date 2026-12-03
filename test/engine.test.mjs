@@ -227,3 +227,25 @@ test('简报：预算不够时先删锚点、再删规则，硬约束仍在', ()
   assert.ok(brief.rules.length < 5)
   assert.ok(brief.chars <= 200)
 })
+
+test('简报：样本不足且没有作者旧稿时，warnings 与低置信来源齐全', () => {
+  const profile = {
+    id: 'p-small', version: '1.0', status: 'confirmed', provisional: true,
+    identity: { summary: '样本偏少，画像仅供参考。', avoid: [] },
+    bands: {}, blend: { global: { 'm-restrained': 1 }, sceneWeights: { 悬疑对峙: { 'm-restrained': 1 } } },
+    modes: [],
+    rules: [{
+      id: 'r-001', status: 'confirmed', layer: 'L3', instruction: '短句推进动作。',
+      scope: { sceneTypes: ['悬疑对峙'] }, confidence: 0.9,
+    }],
+    anchors: [{ kind: 'reference', scene: '悬疑对峙', text: '手机定位共享，他问我可以吗。' }],
+    samples: [], conflicts: [],
+  }
+  const brief = buildBrief(profile, { chapter: '—', scene: '悬疑对峙' })
+  assert.equal(brief.ok, true)
+  assert.equal(brief.sources.provisional, true)
+  assert.equal(brief.sample, 0)
+  assert.ok(brief.warnings.some((warning) => warning.includes('样本偏少')))
+  assert.ok(brief.warnings.some((warning) => warning.includes('sourceType=own')))
+  assert.ok(!brief.warnings.some((warning) => warning.startsWith('样段来自')))
+})
