@@ -749,7 +749,7 @@ window.__ModuleLoader__.load({
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
             h(Tag, { tone: item.status === 'confirmed' ? 'ok' : item.status === 'rejected' ? 'muted' : 'mark' },
               item.status === 'confirmed' ? '已确认' : item.status === 'rejected' ? '已拒绝' : '待确认'),
-            h(Mono, null, `${item.polarity === 'like' ? '喜欢' : '不喜欢'} · ${item.strength} 星 · 第 ${item.chapter} 章`)),
+            h(Mono, null, `${item.polarity === 'like' ? '喜欢' : item.polarity === 'dislike' ? '不喜欢' : '偏好未知'} · ${item.strength} 星 · 第 ${item.chapter} 章`)),
           h('div', { style: { fontSize: 9.8, lineHeight: 1.6, color: T.ink, marginTop: 5 } }, `「${item.quote}」`),
           item.status === 'pending' ? h('div', { style: { display: 'flex', gap: 6, marginTop: 7 } },
             h(Btn, { primary: true, onClick: () => decide(item, 'confirmed'), disabled: busy, style: { flex: 1, padding: '4px 7px', fontSize: 9.5 } }, '确认进简报'),
@@ -1237,12 +1237,25 @@ window.__ModuleLoader__.load({
       const openPersonas = () => setSheet({ kind: 'personas' })
       const openReader = () => setSheet({ kind: 'reader' })
 
+      const showImported = async (result) => {
+        const works = result?.imported ?? []
+        const skipped = result?.skipped ?? []
+        const failures = skipped.filter(item => item.reason !== 'duplicate')
+        const messages = ['导入 ' + works.length + ' 部']
+        if (works.length) {
+          const stats = await remote.measureWorks(sessionId, { workIds: works.map(work => work.workId) }).then(unwrap)
+          messages.push('已统计 ' + stats.measured.filter(item => item.ok).length + ' 部')
+          setSheet(null)
+        }
+        if (skipped.length > failures.length) messages.push('重复 ' + (skipped.length - failures.length) + ' 部')
+        if (failures.length) messages.push('失败 ' + failures.length + ' 部，' + (failures[0].message || failures[0].reason))
+        setToast(messages.join(' · '))
+      }
+
       const importFolder = (sourceType) => run('import-folder', async () => {
         const result = await remote.importFolder(sessionId, { sourceType }).then(unwrap)
         if (result?.cancelled) { setToast('已取消'); return }
-        const imported = result?.imported?.length ?? 0
-        if (imported) { await remote.measureWorks(sessionId, {}).then(unwrap); setToast(`导入 ${imported} 部 · 已统计`); setSheet(null) }
-        else setToast((result?.skipped?.length ?? 0) ? '这个文件夹里的作品已在书架里' : '没有找到 TXT / MD')
+        await showImported(result)
       }, null)
 
       const importFiles = (files, sourceType) => run('import-files', async () => {
@@ -1257,17 +1270,13 @@ window.__ModuleLoader__.load({
         }
         if (!list.length) throw new Error('没有选择文件')
         const result = await remote.importTexts(sessionId, { files: list, sourceType }).then(unwrap)
-        const imported = result?.imported?.length ?? 0
-        if (imported) { await remote.measureWorks(sessionId, {}).then(unwrap); setToast(`导入 ${imported} 部 · 已统计`); setSheet(null) }
-        else setToast(result?.skipped?.[0]?.message || '没有可导入的文件')
+        await showImported(result)
       }, null)
 
       const importPath = (value, sourceType) => run('import-path', async () => {
         if (!String(value ?? '').trim()) throw new Error('先填一个路径')
         const result = await remote.importPath(sessionId, { path: value, sourceType }).then(unwrap)
-        const imported = result?.imported?.length ?? 0
-        if (imported) { await remote.measureWorks(sessionId, {}).then(unwrap); setToast(`导入 ${imported} 部 · 已统计`); setSheet(null) }
-        else setToast('没有可导入的文件')
+        await showImported(result)
       })
 
       const measureWorks = (workIds) => run('measure', async () => {

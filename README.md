@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/dsh-novel-voice)](https://www.npmjs.com/package/dsh-novel-voice)
 [![license](https://img.shields.io/badge/license-MIT-blue)](https://github.com/DrizzleGig/dsh-novel-voice/blob/main/LICENSE)
-[![stars](https://img.shields.io/github/stars/DrizzleGig/dsh-novel-voice)](https://github.com/DrizzleGig/dsh-novel-voice/stargazers)
+[![stars](https://img.shields.io/github/stars/DrizzleGig/dsh-novel-voice.svg?style=social)](https://github.com/DrizzleGig/dsh-novel-voice/stargazers)
 
 **排字房：导入你喜欢的小说，学习写法；写前给 AI 文风简报，写后定位 AI 味，只修改命中的句子。**
 
@@ -12,9 +12,9 @@
 
 | 项目 | 内容 |
 |---|---|
-| 版本 | 0.4.4 |
-| 日期 | 2026-12-04 |
-| 发布状态 | 0.4.4 |
+| 版本 | 0.4.5 |
+| 日期 | 2026-12-20 |
+| 发布状态 | [查看 npm 版本记录](https://www.npmjs.com/package/dsh-novel-voice?activeTab=versions) |
 | 包名 | `dsh-novel-voice` |
 | 许可证 | MIT |
 | 平台 | DeepSeek Harness（DSH） |
@@ -197,7 +197,7 @@ A/B/C 目前尚无独立的组合 UI。
 node --test
 ```
 
-85/85 通过
+110/110 通过
 
 ### 包检查
 
@@ -219,13 +219,9 @@ npm run check
 |---|---|
 | licenses | 通过 |
 | npm pack | 54 files |
-| beat voice-guidance | 7/7 通过 |
+| beat voice-guidance | 本版未复测 |
 
 以上是当前自动化与包检查结果，不代表 DSH 宿主真实交互验收完成。
-
-### 许可证
-
-MIT License。
 
 ## 和其他小说工具的区别
 
@@ -235,7 +231,7 @@ MIT License。
 
 ## 共同作者
 
-**v0.1.0 共同作者：[MiyueWinter](https://github.com/MiyueWinter)** —— 文案、测试、设计与开发。
+**v0.1.0 共同作者：[@MiyueWinter](https://github.com/MiyueWinter)** —— 文案、测试、设计与开发。
 
 ## 喜欢它？
 
@@ -260,3 +256,7 @@ MIT License。
 | `dsh-novel-kit` | 小说工作台 | 单入口工作台，整合五件能力并继续扩展 |
 
 **系列共同原则：AI 协助创作，作者掌握决定权。**
+
+## 许可证
+
+MIT License，见 [LICENSE](LICENSE)。
