@@ -34,7 +34,9 @@ window.__ModuleLoader__.load({
       if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new Error('expected a JSON object')
     })
     const modeResultSchema = scalar((value) => {
-      if (!value || typeof value.on !== 'boolean') throw new Error('result must be { on: boolean }')
+      if (!value || !['on', 'controlled', 'manualOn'].every(key => typeof value[key] === 'boolean')) {
+        throw new Error('expected boolean on, controlled and manualOn')
+      }
     })
     const panelResultSchema = scalar((value) => {
       if (!value || typeof value !== 'object') throw new Error('panel result must be an object')
@@ -957,11 +959,13 @@ window.__ModuleLoader__.load({
       const width = ((band[1] - band[0]) / span) * 100
       const mark = ((value - lo) / span) * 100
       const outside = row.direction === 'low' || row.direction === 'high'
+      const length = row.metric === 'sentenceMean' || row.metric === 'paragraphMean'
+      const direction = row.direction === 'low' ? (length ? '偏短' : '偏低') : (length ? '偏长' : '偏高')
       return h('div', { style: { marginTop: 9 } },
         h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 6 } },
           h('span', { style: { fontSize: 10, color: T.ink } }, row.label),
           h(Mono, { style: { marginLeft: 'auto', color: outside ? T.mark : T.muted } },
-            `${value} · 区间 ${band[0]}–${band[1]}${outside ? (row.direction === 'low' ? ' · 偏短' : ' · 偏长') : ' · 区间内'}`)),
+            `${value} · 区间 ${band[0]}–${band[1]} · ${outside ? direction : '区间内'}`)),
         h('div', { style: { height: 12, position: 'relative', marginTop: 4, borderBottom: `1px solid ${T.line}` } },
           h('span', { style: { position: 'absolute', left: `${left}%`, width: `${width}%`, top: 4, height: 5, background: T.accentSoft, borderLeft: `1px solid ${T.accent}`, borderRight: `1px solid ${T.accent}` } }),
           h('span', { style: { position: 'absolute', left: `${mark}%`, top: 0, width: 2, height: 10, background: T.mark } })))
@@ -1119,6 +1123,7 @@ window.__ModuleLoader__.load({
     function ImportSheet({ onClose, onFolder, onFiles, onPath, busy }) {
       const [sourceType, setSourceType] = React.useState('reference')
       const [pathValue, setPathValue] = React.useState('')
+      const pathRef = React.useRef(null)
       const fileRef = React.useRef(null)
       return h(Sheet, {
         kicker: 'Import · 建立书架', title: '导入作品', onClose,
@@ -1141,13 +1146,14 @@ window.__ModuleLoader__.load({
             h('button', { type: 'button', onClick: () => onFolder(sourceType), style: linkBtn }, '选文件夹'),
             h('button', { type: 'button', onClick: () => fileRef.current?.click(), style: linkBtn }, '选文件'),
             h('input', { ref: fileRef, type: 'file', accept: '.txt,.md,.markdown,text/plain', multiple: true, style: { display: 'none' }, onChange: (event) => { const files = [...(event.target.files ?? [])]; event.target.value = ''; onFiles(files, sourceType) } }),
-            h('button', { type: 'button', onClick: () => onPath(pathValue, sourceType), style: linkBtn }, '输入路径'))),
+            h('button', { type: 'button', onClick: () => pathRef.current?.focus(), style: linkBtn }, '输入路径'))),
         h('div', { style: { display: 'flex', gap: 6, marginTop: 10 } },
           h('input', {
+            ref: pathRef, 'aria-label': '作品路径',
             value: pathValue, onChange: (event) => setPathValue(event.target.value), placeholder: 'D:\\小说\\参考作品.txt',
             style: { flex: 1, border: `1px solid ${T.line}`, background: T.card, color: T.ink, fontFamily: T.mono, fontSize: 9.5, padding: '6px 8px', borderRadius: 2 },
           }),
-          h(Btn, { ghost: true, onClick: () => onPath(pathValue, sourceType), disabled: busy }, '导入')),
+          h(Btn, { ghost: true, onClick: () => onPath(pathValue, sourceType), disabled: busy || !pathValue.trim() }, '导入')),
         h('div', { style: { marginTop: 10, borderLeft: `2px solid ${T.mark}`, background: T.card2, padding: '6px 9px', fontSize: 9.2, lineHeight: 1.65, color: T.muted } },
           h('b', { style: { color: T.mark } }, '第一次导入 '), '建议 2–3 部你认可的作品，再加 3–5 万字自己的旧稿；样本太少时，档案会明确标“低置信”。'))
     }
@@ -1157,14 +1163,63 @@ window.__ModuleLoader__.load({
     /* ════════════════════════════════════════════════════════════════════════
      * 4. Panel
      * ════════════════════════════════════════════════════════════════════════ */
+    // 侧栏会保持挂载。只在当前页签可见时检查外部命令，不重复加载书架。
+    function useSessionMode(remote, sessionId, root, setToast) {
+      const [state, setState] = React.useState(null)
+      const [saving, setSaving] = React.useState(false)
+      const pending = React.useRef(null)
+      const sync = React.useCallback(async (next) => {
+        const writing = typeof next === 'boolean'
+        if (!remote || !sessionId || pending.current?.writing) return
+        const request = { writing }
+        pending.current = request
+        if (writing) setSaving(true)
+        try {
+          const value = unwrap(await (writing ? remote.setMode(sessionId, next) : remote.status(sessionId)))
+          if (pending.current !== request) return
+          setState(old => old?.on === value.on && old?.controlled === value.controlled && old?.manualOn === value.manualOn ? old : value)
+          if (writing) {
+            setToast(value.controlled
+              ? `独立偏好已保存为${value.manualOn ? '开' : '关'}，当前由故事总控管理。`
+              : `创作风格已${value.on ? '开' : '关'}`)
+          }
+        } catch (error) {
+          if (pending.current !== request) return
+          setState(null)
+          if (writing) setToast(String(error?.message ?? error))
+        } finally {
+          if (pending.current === request) {
+            pending.current = null
+            if (writing) setSaving(false)
+          }
+        }
+      }, [remote, sessionId, setToast])
+      React.useEffect(() => {
+        const check = () => {
+          if (!pending.current && !document.hidden && root.current?.getClientRects().length) sync()
+        }
+        const timer = setInterval(check, 2500)
+        document.addEventListener('visibilitychange', check)
+        return () => {
+          pending.current = null
+          clearInterval(timer)
+          document.removeEventListener('visibilitychange', check)
+        }
+      }, [sync, root])
+      return { state, saving, sync }
+    }
+
     function VoicePanel({ sessionId, remote }) {
       const [phase, setPhase] = React.useState('loading')
       const [error, setError] = React.useState(null)
-      const [mode, setMode] = React.useState(false)
+      const root = React.useRef(null)
       const [snap, setSnap] = React.useState(null)
       const [tab, setTab] = React.useState('shelf')
       const [sheet, setSheet] = React.useState(null)
       const [toast, setToast] = React.useState(null)
+      const { state, saving, sync } = useSessionMode(remote, sessionId, root, setToast)
+      const mode = state?.on
+      const controlled = state?.controlled
       const [busy, setBusy] = React.useState(null)
       const [theme, setTheme] = React.useState(() => {
         try {
@@ -1182,11 +1237,8 @@ window.__ModuleLoader__.load({
       const load = React.useCallback(async () => {
         if (!remote || !sessionId) { setPhase('error'); setError('面板服务还没挂载'); return }
         try {
-          const [modeResult, panelResult] = await Promise.all([
-            remote.status(sessionId).then(unwrap),
-            remote.panel(sessionId, {}).then(unwrap),
-          ])
-          setMode(Boolean(modeResult?.on))
+          sync()
+          const panelResult = await remote.panel(sessionId, {}).then(unwrap)
           setSnap(panelResult)
           setPhase('ready')
           setError(null)
@@ -1194,7 +1246,7 @@ window.__ModuleLoader__.load({
           setPhase('error')
           setError(String(cause?.message ?? cause))
         }
-      }, [remote, sessionId])
+      }, [remote, sessionId, sync])
 
       React.useEffect(() => { load() }, [load])
       React.useEffect(() => {
@@ -1216,10 +1268,7 @@ window.__ModuleLoader__.load({
         }
       }
 
-      const toggleMode = () => run('mode', async () => {
-        const result = await remote.setMode(sessionId, !mode).then(unwrap)
-        setMode(Boolean(result?.on))
-      }, mode ? '创作风格已关' : '创作风格已开')
+      const toggleMode = () => sync(!state.manualOn)
 
       const makeBrief = () => {
         if (!snap?.profile) {
@@ -1338,7 +1387,7 @@ window.__ModuleLoader__.load({
               : h(LearnTab, { snap, onAccept: accept, onReject: reject, onHistory: openHistory })
 
       return h('div', {
-        className: 'dsh-voice-panel',
+        ref: root, className: 'dsh-voice-panel',
         style: {
           ...themeVars,
           position: 'relative', display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0,
@@ -1366,12 +1415,15 @@ window.__ModuleLoader__.load({
               },
             }, THEME_OPTIONS.map((option) => h('option', { key: option.id, value: option.id }, option.label))),
             h('button', {
-              type: 'button', onClick: toggleMode, title: '切换 /voice on | off',
+              type: 'button', onClick: toggleMode, disabled: !state || saving || controlled,
+              title: controlled ? '由故事总控管理' : '切换 /voice on | off',
+              'aria-pressed': mode, 'aria-label': controlled ? '总控下的创作风格' : '创作风格开关',
               style: {
-                appearance: 'none', cursor: 'pointer', border: `1px solid ${mode ? T.ok : T.line}`, background: mode ? T.card2 : 'transparent',
+                appearance: 'none', cursor: controlled || !state || saving ? 'default' : 'pointer', whiteSpace: 'nowrap', border: `1px solid ${mode ? T.ok : T.line}`, background: mode ? T.card2 : 'transparent',
                 color: mode ? T.ok : T.muted, borderRadius: 999, padding: '3px 8px', fontFamily: T.mono, fontSize: 9, display: 'inline-flex', alignItems: 'center', gap: 4,
               },
-            }, h('i', { style: { width: 5, height: 5, borderRadius: 99, background: mode ? T.ok : T.faint } }), mode ? '开' : '关'),
+            }, h('i', { style: { width: 5, height: 5, borderRadius: 99, background: mode ? T.ok : T.faint } }),
+            controlled ? '总控 · ' : '', state ? (mode ? '开' : '关') : '—'),
             h(IconBtn, { icon: 'refresh', onClick: load, title: '重新读取' })),
           h('div', {
             role: 'tablist', 'aria-label': '创作风格分页',
@@ -1391,9 +1443,15 @@ window.__ModuleLoader__.load({
             }, h(Icon, { name: icon, size: 12, style: { opacity: tab === id ? 1 : 0.65 } }), label,
               count ? h(Mono, { style: { color: tab === id ? T.accentInk : T.accent, fontSize: 8.2 } }, count) : null)))),
         h('div', { style: { flex: 1, minHeight: 0, overflow: 'auto', padding: '0 16px 12px' } },
-          mode ? null : h('div', {
+          controlled ? h('div', {
+            style: { marginTop: 10, borderLeft: `2px solid ${T.line2}`, background: T.card2, padding: '6px 9px', fontSize: 10, lineHeight: 1.65, color: T.ink },
+          }, `故事总控管理本会话，输入 ${mode ? '/cue off 关闭' : '/cue on 开启'}。`,
+          h('button', { type: 'button', onClick: toggleMode, disabled: saving, 'aria-pressed': state.manualOn,
+            title: '只在未加载故事总控时生效', style: linkBtn }, `独立偏好 · ${state.manualOn ? '开' : '关'}`))
+            : mode ? null : h('div', {
             style: { marginTop: 10, borderLeft: `2px solid ${T.mark}`, background: T.card2, padding: '6px 9px', fontSize: 9.3, lineHeight: 1.6, color: T.mark },
-          }, '创作风格现在是关的：voice_* 工具在会话里不可见。点右上角「关」开启。'),
+          }, state ? '创作风格已关，voice_* 工具在本会话中不可见。点右上角「关」开启。'
+            : '正在确认创作风格状态，暂时无法切换。'),
           body),
         h('div', { style: { borderTop: `1px solid ${T.line}`, padding: '9px 16px 11px', background: T.bg } },
           h('div', { style: { display: 'flex', gap: 6 } },
@@ -1470,7 +1528,7 @@ window.__ModuleLoader__.load({
 
           scoped.effect(() => scoped.slots.inject('sidebar.right.pane.tab', () => scoped.slots.register(
             { name: 'sidebar.right.pane.tab', key: TAB_ID, inject: (sessionId) => ({ sessionId, remote }) },
-            VoicePanel,
+            props => h(VoicePanel, { ...props, key: props.sessionId }),
           )), 'novel-voice: tab body')
 
           scoped.effect(() => scoped.slots.inject('conversation.session.header.utilities', () => scoped.slots.register(

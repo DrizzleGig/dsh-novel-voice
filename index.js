@@ -3,7 +3,8 @@
 
 import { VERSION, PLUGIN_NAME, ROOT_DIR } from './lib/consts.js'
 import { toolDefinitions } from './lib/tools.js'
-import { getSessionMode, setSessionMode, readLibrary, readState, subscribeChanges } from './lib/store.js'
+import { createSessionModes } from './lib/mode.js'
+import { readLibrary, readState, subscribeChanges } from './lib/store.js'
 import { createLlm } from './lib/llm.js'
 import { briefForProfile } from './lib/compiler.js'
 import { listProfiles, loadProfile, summaryOf } from './lib/profile.js'
@@ -14,7 +15,7 @@ import { packSummaries, readPackConfig } from './lib/rules/index.js'
 import { personaBrief } from './lib/personas.js'
 
 export const name = 'novel-voice'
-export const inject = ['tools', 'commands']
+export const inject = ['tools', 'commands', 'workingDirectory', 'agents']
 
 const SKILL = {
   name: 'novel-voice',
@@ -62,30 +63,6 @@ const SKILL = {
   ].join('\n'),
 }
 
-/** 故事总控是否已安装（装了它就是总开关，本插件自己的开关降级为「独立模式」的偏好）。 */
-function conductorInstalled(ctx) {
-  try {
-    const conductor = ctx.get?.('novelConductor')
-    return typeof conductor?.isDriving === 'function'
-  } catch {
-    return false
-  }
-}
-
-/**
- * 本会话的实际生效状态：
- *   装了 conductor → 只看它接管没接管（beat 自己的按钮优先级更低，此时不生效）；
- *   没装 conductor → 看本插件自己的开关（独立模式，和以前完全一样）。
- */
-function effectiveOn(ctx, manualOn, key) {
-  if (!conductorInstalled(ctx)) return manualOn
-  if (!key) return false
-  try {
-    return ctx.get('novelConductor').isDriving(key) === true
-  } catch {
-    return false
-  }
-}
 function sessionKey(context) {
   return context?.agent?.id
     ?? context?.session?.agent?.id
@@ -204,57 +181,21 @@ function buildService(ctx) {
 
 export async function apply(ctx, config = {}) {
   const commands = ctx.get('commands')
-  const workingDirectory = ctx.get('workingDirectory')
   const agents = ctx.get('agents')
-  const modeCache = new Map()
-  const restrictions = new Map()
-  const agentsById = new Map()
-
-  const dirFor = async (agent) => {
-    if (!workingDirectory?.ensure) return null
+  const modes = createSessionModes(ctx, TOOL_NAMES)
+  const restore = async (agent) => {
     try {
-      return await workingDirectory.ensure(agent)
-    } catch {
-      return null
+      await modes.sync(agent)
+    } catch (error) {
+      console.warn('[novel-voice] 未能恢复会话开关', error.message)
     }
-  }
-
-  const applyAgentMode = async (agent) => {
-    if (!agent?.id) return false
-    const dir = await dirFor(agent)
-    if (!dir) return false
-    const { mode } = await getSessionMode(dir, agent.id)
-    const manual = mode === 'on'
-    const on = effectiveOn(ctx, manual, agent.id)
-    // 缓存只存独立状态：总控装/卸时同一份缓存要能被重新解释。
-    modeCache.set(agent.id, manual)
-    agentsById.set(agent.id, agent)
-
-    const previous = restrictions.get(agent.id)
-    if (previous) {
-      try {
-        previous()
-      } catch {
-        // 旧的 restrict 已随 agent 作用域释放
-      }
-      restrictions.delete(agent.id)
-    }
-    if (!on) {
-      const agentCtx = agent.ctx
-      if (agentCtx?.tools?.restrict) {
-        const install = () => agentCtx.tools.restrict({ deny: TOOL_NAMES })
-        const dispose = typeof agentCtx.effect === 'function' ? agentCtx.effect(install) : install()
-        restrictions.set(agent.id, dispose)
-      }
-    }
-    return on
   }
 
   const deps = { llm: createLlm(ctx, config) }
 
   for (const definition of toolDefinitions(deps)) {
     ctx.effect(() => ctx.tools.register(definition, {
-      when: (context) => effectiveOn(ctx, modeCache.get(sessionKey(context)) === true, sessionKey(context)),
+      when: (context) => modes.visible(sessionKey(context)),
     }))
   }
 
@@ -268,28 +209,23 @@ export async function apply(ctx, config = {}) {
         const action = (raw.split(/\s+/)[0] || 'status').toLowerCase()
         const agent = invocation?.agent
         if (!agent?.id) return { kind: 'error', text: '拿不到当前会话，无法切换创作风格。' }
-        const dir = await dirFor(agent)
-        if (!dir) return { kind: 'error', text: '拿不到当前工作区，无法切换创作风格。' }
-
-        if (action === 'status') {
-          const on = await applyAgentMode(agent)
-          const note = conductorInstalled(ctx)
-            ? (on
-              ? '\n故事总控：本会话开——本插件随总控生效，/voice on 的状态只作独立模式偏好。'
-              : '\n故事总控：本会话关——装了故事总控时它说了算，本插件不工作；要写就 /cue on。')
-            : ''
-          return { kind: 'success', text: `创作风格：${on ? '开' : '关'}（/voice on 开，/voice off 关）${note}` }
-        }
-        if (action !== 'on' && action !== 'off') {
+        if (!['on', 'off', 'status'].includes(action)) {
           return { kind: 'error', text: '用法：/voice on | /voice off | /voice status' }
         }
-        await setSessionMode(dir, agent.id, action)
-        const on = await applyAgentMode(agent)
-        return {
-          kind: 'success',
-          text: on
-            ? '创作风格已开。写前先 voice_brief，写完 voice_check；要改传 fix:true。'
-            : '创作风格已关。voice_* 工具已从本会话隐藏。',
+        try {
+          const { on, controlled, manualOn } = await modes.sync(agent, action)
+          if (controlled) {
+            const hint = on ? '/cue off 关闭' : '/cue on 开启'
+            return { kind: 'success', text: `创作风格由故事总控管理，当前${on ? '开' : '关'}（${hint}）。独立偏好已设为${manualOn ? '开' : '关'}。` }
+          }
+          return {
+            kind: 'success',
+            text: on
+              ? '创作风格已开。写前先 voice_brief，写完 voice_check；要改传 fix:true。'
+              : '创作风格已关。voice_* 工具已从本会话隐藏。',
+          }
+        } catch (error) {
+          return { kind: 'error', text: '无法应用创作风格开关。' + error.message }
         }
       },
     }))
@@ -310,34 +246,13 @@ export async function apply(ctx, config = {}) {
     // 服务是可选能力：有人读就提供，没人读也不影响工具。
   }
 
+  ctx.effect(() => () => modes.clear())
   if (typeof ctx.on === 'function') {
-    ctx.effect(() => ctx.on('agent/created', async ({ agent }) => {
-      await applyAgentMode(agent)
-    }))
-    ctx.effect(() => ctx.on('novel-conductor/drive', async ({ sessionId, agent }) => {
-      const target = agent ?? agentsById.get(sessionId)
-      if (target?.id) await applyAgentMode(target)
-    }))
-    ctx.effect(() => ctx.on('agent/disposed', ({ agent }) => {
-      modeCache.delete(agent?.id)
-      restrictions.delete(agent?.id)
-    }))
+    ctx.effect(() => ctx.on('agent/created', ({ agent }) => restore(agent)))
+    ctx.effect(() => ctx.on('novel-conductor/drive', ({ sessionId, agent }) =>
+      restore(agent ?? modes.find(sessionId))))
+    ctx.effect(() => ctx.on('agent/disposed', ({ agent }) => modes.dispose(agent)))
   }
 
-  if (agents?.list) {
-    for (const agent of agents.list()) {
-      await applyAgentMode(agent)
-    }
-  }
-
-  ctx.effect(() => () => {
-    for (const dispose of restrictions.values()) {
-      try {
-        dispose()
-      } catch {
-        // agent 作用域可能已经先释放
-      }
-    }
-    restrictions.clear()
-  })
+  if (agents?.list) await Promise.all(Array.from(agents.list(), restore))
 }
