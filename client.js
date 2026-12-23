@@ -1259,6 +1259,13 @@ window.__ModuleLoader__.load({
      * 4. Panel
      * ════════════════════════════════════════════════════════════════════════ */
     // 侧栏会保持挂载。只在当前页签可见时检查外部命令，不重复加载书架。
+    function panelVisible(node) {
+      if (!node || !node.getClientRects().length || getComputedStyle(node).visibility !== 'visible') return false
+      const rect = node.getBoundingClientRect()
+      return rect.width > 0 && rect.height > 0 && rect.right > 1 && rect.bottom > 1
+        && rect.left < window.innerWidth - 1 && rect.top < window.innerHeight - 1
+    }
+
     function useSessionMode(remote, sessionId, root, setToast) {
       const [state, setState] = React.useState(null)
       const [saving, setSaving] = React.useState(false)
@@ -1291,7 +1298,7 @@ window.__ModuleLoader__.load({
       }, [remote, sessionId, setToast])
       React.useEffect(() => {
         const check = () => {
-          if (!pending.current && !document.hidden && root.current?.getClientRects().length) sync()
+          if (!pending.current && !document.hidden && panelVisible(root.current)) sync()
         }
         const timer = setInterval(check, 2500)
         document.addEventListener('visibilitychange', check)
@@ -1367,15 +1374,22 @@ window.__ModuleLoader__.load({
 
       React.useEffect(() => {
         load()
-        // DSH keeps background tabs mounted. Refresh when a hidden tab returns.
-        let hidden = false
-        const observer = new ResizeObserver(([entry]) => {
-          const visible = entry.contentRect.width > 0 && entry.contentRect.height > 0
-          if (visible && hidden && !running.current && !root.current?.querySelector('[role=dialog]')) load()
+        // A collapsed DSH pane keeps its full size. It can move outside the
+        // viewport or inherit visibility:hidden without a resize event.
+        const node = root.current
+        let hidden = !panelVisible(node)
+        const check = () => {
+          const visible = panelVisible(node)
+          if (visible && hidden && !running.current && !node.querySelector('[role=dialog]')) load()
           hidden = !visible
-        })
-        observer.observe(root.current)
-        return () => { observer.disconnect(); loadId.current++ }
+        }
+        const position = new IntersectionObserver(check, { threshold: [0, 0.01] })
+        position.observe(node)
+        const visibility = new MutationObserver(check)
+        for (let el = node.parentElement; el; el = el.parentElement) {
+          visibility.observe(el, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] })
+        }
+        return () => { position.disconnect(); visibility.disconnect(); loadId.current++ }
       }, [load])
       React.useEffect(() => {
         if (!toast) return undefined
