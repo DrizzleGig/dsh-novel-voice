@@ -87,17 +87,17 @@ window.__ModuleLoader__.load({
      * 1. 排字房 theme + primitives
      * ════════════════════════════════════════════════════════════════════════ */
     const T = {
-      bg: 'var(--dsw-alias-bg-base, #f3eee4)',
-      card: 'var(--dsw-alias-bg-l1, rgba(148,163,184,.06))',
-      card2: 'var(--dsw-alias-bg-l2, rgba(148,163,184,.10))',
-      ink: 'var(--dsw-alias-label-primary, #201d19)',
-      muted: 'var(--dsw-alias-label-secondary, #746c60)',
-      faint: 'var(--dsw-alias-label-tertiary, #9a9284)',
-      line: 'var(--dsw-alias-border-l1, #d5cab8)',
-      line2: 'var(--dsw-alias-border-l2, #c4b7a2)',
-      accent: 'var(--dsw-alias-brand-primary, #2d4d72)',
-      accentSoft: 'var(--dsw-alias-bg-accent, rgba(45,77,114,.10))',
-      accentInk: 'var(--dsw-alias-label-inverse, #f7f4ee)',
+      bg: 'var(--dsw-alias-bg-base, #f7f8fa)',
+      card: 'var(--dsw-alias-bg-l1, #fff)',
+      card2: 'var(--dsw-alias-bg-l2, #eff2f6)',
+      ink: 'var(--dsw-alias-label-primary, #222936)',
+      muted: 'var(--dsw-alias-label-secondary, #505d70)',
+      faint: 'var(--dsw-alias-label-tertiary, #667389)',
+      line: 'var(--dsw-alias-border-l1, #dce1e9)',
+      line2: 'var(--dsw-alias-border-l2, #c8cfdb)',
+      accent: 'var(--dsw-alias-brand-primary, #3458af)',
+      accentSoft: 'var(--dsw-alias-bg-accent, color-mix(in srgb, var(--dsw-alias-brand-primary, #3458af) 10%, transparent))',
+      accentInk: 'var(--dsw-alias-label-inverse, #fff)',
       mark: 'var(--dsw-alias-state-warning, #a2653b)',
       ok: 'var(--dsw-alias-state-success, #3f6b57)',
       block: 'var(--dsw-alias-state-danger, #a33d3d)',
@@ -157,6 +157,40 @@ window.__ModuleLoader__.load({
       contract: '同人禁忌',
     }
     const PANEL_CSS = `
+      .dsh-voice-panel { container-type: inline-size; overflow-wrap: anywhere; line-height: 1.55; }
+      .dsh-voice-panel *, .dsh-voice-panel *::before, .dsh-voice-panel *::after { box-sizing: border-box; }
+      .dsh-voice-panel :is(button,select,input,textarea) { min-width: 0; }
+      .dsh-voice-panel :is(button,select,input:not([type=range])) { min-height: 32px; }
+      .dsh-voice-panel button { line-height: 1.4; }
+      .dsh-voice-panel button:not(:disabled):hover { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, currentColor 8%, transparent); }
+      .dsh-voice-panel button:not(:disabled):active { opacity: .75; }
+      .dsh-voice-panel button:disabled { cursor: default; }
+      .dsh-voice-panel option { background: ${T.bg}; color: ${T.ink}; }
+      .dsh-voice-panel pre { user-select: text; }
+      .dsh-voice-panel .voice-line { display: flex; align-items: center; gap: 8px; }
+      .dsh-voice-panel .voice-row { display: flex; width: 100%; align-items: center; gap: 10px; padding: 10px 4px; cursor: pointer;
+        font: 13px/1.55 ${T.sans}; color: ${T.ink}; border: none; background: transparent; text-align: left; border-bottom: 1px solid ${T.line}; }
+      .dsh-voice-panel .voice-hint { color: ${T.muted}; font-size: 12px; line-height: 1.65; }
+      .dsh-voice-panel .voice-link { color: ${T.accent}; font: 13px ${T.sans}; padding: 2px 6px; cursor: pointer; background: transparent; border: 0; border-radius: 6px; }
+      .dsh-voice-panel .voice-main { flex: 1; min-height: 0; overflow: auto; padding: 0 16px 16px; }
+      .dsh-voice-panel .voice-main, .dsh-voice-panel [role=dialog] > div:nth-child(2) { overscroll-behavior: contain; }
+      .dsh-voice-panel [role=dialog] { max-height: 100%; }
+      .dsh-voice-panel .voice-drop { border: 1px dashed ${T.line2}; border-radius: 10px; text-align: center; padding: 20px 10px; background: ${T.card}; }
+      .dsh-voice-panel .voice-drop[data-over=true] { background: ${T.accentSoft}; border-color: ${T.accent}; }
+      .dsh-voice-panel .voice-links { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: 14px 0; }
+      .dsh-voice-panel .voice-links button { padding: 10px; background: ${T.card}; border: 1px solid ${T.line}; border-radius: 9px; }
+      .dsh-voice-panel .voice-scene { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; margin-bottom:12px; }
+      .dsh-voice-panel .voice-scene button { font-size: 12px; padding: 4px 0; border-radius: 6px; cursor: pointer; color: ${T.muted}; background: ${T.card2}; border: 1px solid transparent; }
+      .dsh-voice-panel .voice-scene button[aria-pressed=true] { color: ${T.accent}; background: ${T.accentSoft}; border-color: ${T.accent}; font-weight: 600; }
+      @container (max-width: 350px) {
+        .dsh-voice-panel .voice-scene { grid-template-columns:repeat(3,minmax(0,1fr)); }
+        .dsh-voice-panel .voice-main { padding-inline: 10px; }
+        .dsh-voice-panel .dsh-tab svg, .dsh-voice-panel .voice-links svg { display:none; }
+      }
+      @container (max-width: 285px) {
+        .dsh-voice-panel .voice-links { grid-template-columns: 1fr; }
+        .dsh-voice-panel .voice-actions { flex-wrap: wrap; }
+      }
       .dsh-voice-panel button:focus { outline: none; }
       .dsh-voice-panel button:focus-visible, .dsh-voice-panel input:focus-visible,
       .dsh-voice-panel textarea:focus-visible, .dsh-voice-panel select:focus-visible {
@@ -173,7 +207,7 @@ window.__ModuleLoader__.load({
     }
     const fmtChars = (value) => {
       const n = Number(value) || 0
-      if (n >= 10000) return `${(n / 10000).toFixed(1)} 万字`
+      if (n >= 10000) return `${Number((n / 10000).toFixed(1))} 万字`
       return `${n} 字`
     }
     const fmtTime = (value) => {
@@ -217,15 +251,15 @@ window.__ModuleLoader__.load({
     function Icon({ name, size = 14, style }) {
       const paths = PATHS[name] ?? PATHS.spark
       return h('svg', {
-        width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
-        strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', style,
+        'aria-hidden': true, width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+        strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', style: { flexShrink: 0, ...style },
       }, paths.map((d, index) => h('path', { key: index, d })))
     }
 
-    function Btn({ children, primary, ghost, quiet, disabled, onClick, title, style, type = 'button' }) {
+    function Btn({ children, primary, ghost, quiet, disabled, locked, onClick, title, style, type = 'button' }) {
       const base = {
         appearance: 'none', cursor: disabled ? 'not-allowed' : 'pointer', fontFamily: T.sans,
-        fontSize: 11.5, lineHeight: '18px', borderRadius: 2, padding: '8px 11px',
+        fontSize: 13, lineHeight: '18px', borderRadius: 7, padding: '8px 11px',
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
         border: `1px solid ${T.line2}`, background: 'transparent', color: T.ink,
         opacity: disabled ? 0.5 : 1, transition: 'opacity .15s ease, background .15s ease',
@@ -233,14 +267,14 @@ window.__ModuleLoader__.load({
       if (primary) Object.assign(base, { background: T.accent, borderColor: T.accent, color: T.accentInk })
       if (ghost) Object.assign(base, { background: T.card2 })
       if (quiet) Object.assign(base, { borderColor: 'transparent', background: 'transparent', color: T.muted, padding: '4px 6px' })
-      return h('button', { type, onClick, disabled, title, style: { ...base, ...style } }, children)
+      return h('button', { type, onClick: locked ? undefined : onClick, disabled, 'aria-disabled': locked || undefined, title, style: { ...base, ...style } }, children)
     }
 
     function IconBtn({ icon, onClick, title, size = 14, style }) {
       return h('button', {
-        type: 'button', onClick, title,
+        type: 'button', onClick, title, 'aria-label': title,
         style: {
-          appearance: 'none', cursor: 'pointer', width: 26, height: 26, borderRadius: 2,
+          appearance: 'none', cursor: 'pointer', width: 32, height: 32, borderRadius: 7,
           border: `1px solid ${T.line}`, background: 'transparent', color: T.muted,
           display: 'inline-flex', alignItems: 'center', justifyContent: 'center', ...style,
         },
@@ -253,37 +287,33 @@ window.__ModuleLoader__.load({
         accent: { color: T.accent, borderColor: T.accent },
         mark: { color: T.mark, borderColor: T.mark },
         ok: { color: T.ok, borderColor: T.ok },
-        muted: { color: T.faint, borderColor: T.line },
+        muted: { color: T.muted, borderColor: T.line },
       }
       const toneStyle = map[tone] ?? map.line
       return h('span', {
         style: {
-          display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 8.5, lineHeight: '14px',
+          display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 12, lineHeight: '14px',
           padding: '0 4px', border: `1px solid ${toneStyle.borderColor}`, color: toneStyle.color,
-          borderRadius: 2, fontFamily: T.mono, letterSpacing: '.04em', whiteSpace: 'nowrap', ...style,
+          borderRadius: 7, fontFamily: T.mono, letterSpacing: '.04em', whiteSpace: 'nowrap', ...style,
         },
       }, children)
     }
 
     function Mono({ children, style }) {
-      return h('span', { style: { fontFamily: T.mono, fontSize: 8.5, letterSpacing: '.04em', color: T.faint, ...style } }, children)
+      return h('span', { style: { fontFamily: T.sans, fontSize: 12, color: T.muted, ...style } }, children)
     }
 
-    function SectionHead({ kicker, title, action, onAction }) {
-      return h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 7, margin: '14px 0 6px' } },
-        h(Mono, null, kicker),
-        h('span', { style: { fontSize: 11.5, fontWeight: 600, letterSpacing: '.02em', color: T.ink } }, title),
-        h('span', { style: { flex: 1, height: 1, background: T.line, transform: 'translateY(-2px)' } }),
-        action ? h('button', {
-          type: 'button', onClick: onAction,
-          style: { appearance: 'none', border: 0, background: 'transparent', cursor: 'pointer', color: T.accent, fontSize: 9.5, padding: 0, fontFamily: T.sans },
-        }, action) : null)
+    function SectionHead({ title, action, onAction }) {
+      return h('div', { className: 'voice-line', style: { margin: '16px 0 6px' } },
+        h('strong', { style: { fontSize: 14, flex: 1 } }, title),
+        onAction && action ? h('button', { type: 'button', className: 'voice-link', onClick: onAction }, action)
+          : action ? h(Mono, null, action) : null)
     }
 
     function Card({ children, marked, style }) {
       return h('div', {
         style: {
-          position: 'relative', background: T.card, border: `1px solid ${T.line}`, borderRadius: 2,
+          position: 'relative', background: T.card, border: `1px solid ${T.line}`, borderRadius: 7,
           padding: '11px 12px', ...style,
         },
       }, marked ? h('span', { style: { position: 'absolute', left: -1, top: 10, bottom: 10, width: 2, background: T.mark } }) : null, children)
@@ -293,12 +323,12 @@ window.__ModuleLoader__.load({
       return h('div', { style: { textAlign: 'center', padding: '34px 16px', color: T.muted } },
         h('div', {
           style: {
-            width: 34, height: 34, margin: '0 auto 10px', borderRadius: 2, display: 'grid', placeItems: 'center',
+            width: 34, height: 34, margin: '0 auto 10px', borderRadius: 7, display: 'grid', placeItems: 'center',
             border: `1px solid ${T.line}`, color: T.accent, background: T.card,
           },
         }, h(Icon, { name: icon, size: 17 })),
-        h('div', { style: { fontFamily: T.serif, fontSize: 13.5, color: T.ink } }, title),
-        lines.length ? h('div', { style: { fontSize: 9.5, lineHeight: 1.7, marginTop: 6 } }, lines.map((line, index) => h('div', { key: index }, line))) : null,
+        h('div', { style: { fontFamily: T.sans, fontSize: 17, color: T.ink } }, title),
+        lines.length ? h('div', { style: { fontSize: 12, lineHeight: 1.7, marginTop: 6 } }, lines.map((line, index) => h('div', { key: index }, line))) : null,
         action ? h('div', { style: { marginTop: 12 } }, h(Btn, { primary: true, onClick: onAction, style: { padding: '7px 14px' } }, action)) : null)
     }
 
@@ -306,16 +336,28 @@ window.__ModuleLoader__.load({
       const ref = React.useRef(null)
       const closeRef = React.useRef(onClose)
       closeRef.current = onClose
+      const focused = React.useRef(null)
+      React.useLayoutEffect(() => {
+        const node = ref.current
+        if (node && document.activeElement === document.body && focused.current &&
+          (focused.current.disabled || !focused.current.isConnected) && node.getClientRects().length) {
+          node.focus({ preventScroll: true })
+        }
+      })
       React.useEffect(() => {
         const node = ref.current
         if (!node) return undefined
         const previous = document.activeElement
+        const background = node.previousElementSibling
+        if (background?.classList.contains('voice-base')) background.inert = true
         const focusables = () => Array.from(node.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])'))
-          .filter((element) => !element.disabled)
-        const first = focusables()[0]
+          .filter((element) => !element.disabled && element.tabIndex >= 0 && element.getClientRects().length)
+        const first = focusables()[0] ?? node
         if (first && typeof first.focus === 'function') first.focus()
         const onKeyDown = (event) => {
+          if (event.isComposing || event.defaultPrevented || !node.getClientRects().length) return
           if (event.key === 'Escape') {
+            event.stopPropagation()
             event.preventDefault()
             closeRef.current?.()
             return
@@ -334,16 +376,25 @@ window.__ModuleLoader__.load({
             list[0].focus()
           }
         }
-        document.addEventListener('keydown', onKeyDown)
+        node.addEventListener('keydown', onKeyDown)
         return () => {
-          document.removeEventListener('keydown', onKeyDown)
-          if (previous && typeof previous.focus === 'function') previous.focus()
+          if (background?.classList.contains('voice-base')) background.inert = false
+          node.removeEventListener('keydown', onKeyDown)
+          if (previous?.isConnected && (document.activeElement === document.body || node.contains(document.activeElement))) previous.focus()
         }
       }, [])
       return h('div', {
-        ref,
+        ref, tabIndex: -1,
+        onFocusCapture: event => { focused.current = event.target },
+        onBlurCapture: event => {
+          if (event.relatedTarget || !event.target.disabled) return
+          const node = event.currentTarget
+          queueMicrotask(() => {
+            if (document.activeElement === document.body && node.getClientRects().length) node.focus({ preventScroll: true })
+          })
+        },
         role: 'dialog',
-        'aria-modal': 'true',
+        'aria-modal': 'false',
         'aria-label': title,
         style: {
           position: 'absolute', inset: 0, zIndex: 20, display: 'flex', flexDirection: 'column',
@@ -354,8 +405,8 @@ window.__ModuleLoader__.load({
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
             h('div', { style: { flex: 1, minWidth: 0 } },
               h(Mono, null, kicker),
-              h('div', { style: { fontFamily: T.serif, fontSize: 17, fontWeight: 600, letterSpacing: '.02em', marginTop: 3 } }, title)),
-            h(IconBtn, { icon: 'close', onClick: onClose, title: '关闭' })),
+              h('div', { style: { fontFamily: T.sans, fontSize: 17, fontWeight: 600, letterSpacing: '.02em', marginTop: 3 } }, title)),
+            onClose ? h(IconBtn, { icon: 'close', onClick: onClose, title: '关闭' }) : null),
           h('div', { style: { height: 1, background: T.line, marginTop: 11 } })),
         h('div', { style: { flex: 1, minHeight: 0, overflow: 'auto', padding: '12px 16px 16px' } }, children),
         footer ? h('div', { style: { borderTop: `1px solid ${T.line}`, padding: '9px 16px 11px', background: T.bg } }, footer) : null)
@@ -367,83 +418,91 @@ window.__ModuleLoader__.load({
         role: 'status',
         'aria-live': 'polite',
         style: {
-          position: 'absolute', left: 12, right: 12, bottom: 58, zIndex: 30,
-          background: T.ink, color: T.bg, fontSize: 10, lineHeight: 1.5, padding: '6px 9px',
-          borderRadius: 2, boxShadow: '0 6px 20px rgba(0,0,0,.18)',
+          position: 'absolute', left: 12, right: 12, bottom: 74, zIndex: 30, pointerEvents: 'none',
+          background: T.ink, color: T.bg, fontSize: 13, lineHeight: 1.5, padding: '6px 9px',
+          borderRadius: 7, boxShadow: '0 6px 20px rgba(0,0,0,.18)',
         },
       }, text)
+    }
+
+    // 最大余数法分配取整后的余量，界面和历史记录合计始终为 100%。
+    function weightPercentages(values) {
+      const total = values.reduce((sum, n) => sum + n, 0)
+      if (!total) return values.map(() => 0)
+      const raw = values.map(n => n * 100 / total)
+      const result = raw.map(Math.floor)
+      const order = raw.map((n, i) => ({ i, rest: n - result[i] })).sort((a, b) => b.rest - a.rest)
+      const missing = 100 - result.reduce((sum, n) => sum + n, 0)
+      for (const { i } of order.slice(0, missing)) result[i]++
+      return result
     }
 
     function WeightEditor({ profile, onSave, saving }) {
       const [draft, setDraft] = React.useState(null)
       const current = draft ?? profile?.blend?.global ?? {}
       const modes = profile?.modes ?? []
-      const total = modes.reduce((sum, mode) => sum + (Number(current[mode.id]) || 0), 0) || 1
+      const percentages = weightPercentages(modes.map(mode => Number(current[mode.id]) || 0))
       const set = (id, value) => {
         const next = { ...current, [id]: Math.max(0, Number(value) || 0) }
         setDraft(next)
       }
       return h('div', null,
-        modes.map((mode) => h('div', { key: mode.id, style: { display: 'flex', alignItems: 'center', gap: 8, marginTop: 5 } },
-          h('span', { style: { width: 35, fontSize: 9.5, color: T.muted } }, mode.name),
+        modes.map((mode, index) => h('div', { key: mode.id, style: { display: 'flex', alignItems: 'center', gap: 8, marginTop: 5 } },
+          h('span', { style: { width: 35, fontSize: 12, color: T.muted } }, mode.name),
           h('input', {
-            type: 'range', min: 0, max: 100, step: 1, value: Math.round((Number(current[mode.id]) || 0) * 100),
+            type: 'range', 'aria-label': mode.name + '权重', min: 0, max: 100, step: 1, value: Math.round((Number(current[mode.id]) || 0) * 100),
             onChange: (event) => set(mode.id, Number(event.target.value) / 100),
-            style: { flex: 1, accentColor: T.accent, height: 3 },
+            disabled: saving, style: { flex: 1, accentColor: T.accent, height: 24 },
           }),
-          h(Mono, { style: { width: 32, textAlign: 'right', color: T.muted } }, `${Math.round(((Number(current[mode.id]) || 0) / total) * 100)}%`))),
+          h(Mono, { style: { width: 32, textAlign: 'right', color: T.muted } }, `${percentages[index]}%`))),
         h('div', { style: { display: 'flex', justifyContent: 'flex-end', marginTop: 7 } },
-          h(Btn, { ghost: true, disabled: saving || !draft, onClick: () => onSave(current), style: { padding: '5px 9px', fontSize: 10 } }, saving ? '保存中…' : '保存权重')))
+          h(Btn, { ghost: true, disabled: saving || !draft || !Object.values(current).some(Number), onClick: async () => { if (await onSave(current)) setDraft(null) }, style: { padding: '5px 9px', fontSize: 13 } }, saving ? '保存中…' : '保存权重')))
     }
 
     /* ════════════════════════════════════════════════════════════════════════
      * 2. Tabs
      * ════════════════════════════════════════════════════════════════════════ */
     function ShelfTab({ snap, onImport, onRemove, onMeasure, busy, onEvidence }) {
-      const works = snap?.works ?? []
-      const capacity = snap?.capacity ?? {}
-      const byWork = new Map((snap?.sources ?? []).map((source) => [source.workId, source]))
-      if (!works.length) {
-        return h(Empty, {
-          icon: 'book', title: '书架还是空的',
-          lines: ['先导入 2–3 部你认可的作品；如果有 3–5 万字自己的旧稿，也一起放进来。', '这一步决定它学的是“你喜欢的写法”，还是“你怎么写”。'],
-          action: '导入作品', onAction: onImport,
-        })
-      }
+      const works = snap.works
+      const capacity = snap.capacity ?? {}
+      if (!works.length) return h('div', { style: { maxWidth: 480, margin: '24px auto 0' } },
+        h(Card, { style: { padding: 20, borderRadius: 12 } },
+          h('div', { style: { color: T.accent, marginBottom: 10 } }, h(Icon, { name: 'book', size: 28 })),
+          h('strong', { style: { fontSize: 18 } }, '先选一部作品'),
+          h('p', { style: { margin: '8px 0 16px', lineHeight: 1.8, color: T.muted } },
+            '想保留自己的笔调，就导入旧稿。想研究别人的写法，就选参考作品。'),
+          h(Btn, { primary: true, onClick: onImport, style: { width: '100%' } }, h(Icon, { name: 'plus', size: 16 }), '导入作品'),
+          h('div', { className: 'voice-hint', style: { textAlign: 'center', marginTop: 8 } }, 'TXT 或 Markdown · 本地统计，不调用模型')),
+        h('div', { style: { padding: '20px 12px' } },
+          [['sliders', '建立文风档案', '看句长、节奏和对白比例，调整你想保留的写法。'],
+           ['spark', '写前生成简报', '按场景整理写法，复制给写作助手。'],
+           ['search', '写后对照一段', '定位可疑句子，自己判断要不要改。']].map(([icon, label, hint]) =>
+            h('div', { key: label, style: { display: 'flex', gap: 12, marginBottom: 15 } },
+              h(Icon, { name: icon, size: 18, style: { color: T.muted, marginTop: 2 } }),
+              h('div', null, h('strong', null, label), h('div', { className: 'voice-hint', style: { marginTop: 3 } }, hint))))))
       return h('div', null,
-        h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 13 } },
-          h('div', { style: { fontSize: 11.5, fontWeight: 600 } }, `${works.length} 部作品`),
-          h(Mono, null, `${fmtChars(capacity.chars)} · ${works.filter((work) => work.status === 'measured').length} 部已统计`),
-          h('span', { style: { flex: 1 } }),
-          h(Btn, { ghost: true, onClick: onImport, style: { padding: '4px 8px', fontSize: 10 } }, '＋ 导入')),
-        h('div', { style: { marginTop: 8, height: 3, background: T.card2, position: 'relative', borderRadius: 2 } },
-          h('span', { style: { position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.min(100, ((capacity.chars ?? 0) / (capacity.charsLimit ?? 1)) * 100)}%`, background: T.accent } })),
-        h('div', { style: { display: 'flex', justifyContent: 'space-between', marginTop: 4 } },
-          h(Mono, null, `${(capacity.works ?? 0)} / ${capacity.worksLimit ?? 20} 部`),
-          h(Mono, null, `${((capacity.chars ?? 0) / 10000).toFixed(1)} 万 / 2000 万字`)),
-        h('div', { style: { marginTop: 10 } },
-          works.map((work) => {
-            const source = byWork.get(work.workId)
-            const evidence = source?.evidenceCount ?? 0
-            return h(Card, { key: work.workId, marked: work.sourceType === 'own', style: { marginBottom: 7 } },
-              h('div', { style: { display: 'flex', alignItems: 'center', gap: 7 } },
-                h('div', { style: { fontSize: 10.8, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, `《${work.title}》`),
-                h(Tag, { tone: work.sourceType === 'own' ? 'mark' : 'line' }, roleName(work.sourceType)),
-                h('span', { style: { flex: 1 } }),
-                h(Mono, { style: { color: work.status === 'measured' ? T.ok : T.mark } }, work.status === 'measured' ? '已统计 ✓' : '待统计')),
-              h('div', { style: { display: 'flex', gap: 9, marginTop: 5, flexWrap: 'wrap' } },
-                h(Mono, null, fmtChars(work.chars)),
-                h(Mono, null, `${work.chapters ?? 0} 章`),
-                h(Mono, null, `证据 ${evidence} 条`)),
-              h('div', { style: { display: 'flex', gap: 6, marginTop: 8 } },
-                h(Btn, { quiet: true, onClick: () => onMeasure([work.workId]), style: { fontSize: 9.5 } }, busy ? '统计中…' : '重新统计'),
-                h(Btn, { quiet: true, onClick: () => onEvidence({ workId: work.workId }), style: { fontSize: 9.5, color: T.accent } }, '看证据'),
-                h('span', { style: { flex: 1 } }),
-                h(Btn, { quiet: true, onClick: () => onRemove(work.workId), style: { fontSize: 9.5, color: T.mark } }, '移除')))
-          })),
-        h('div', {
-          style: { marginTop: 4, borderLeft: `2px solid ${T.mark}`, background: T.card2, padding: '6px 9px', fontSize: 9, lineHeight: 1.65, color: T.muted },
-        }, h('b', { style: { color: T.mark } }, '参考作品影响哪些层 '), 'L1 总则、L2 区间、L4 场景与锚点；L3 技法要“从作品提取”并逐条确认。我的旧稿额外提供 ≤400 字人名遮蔽样段。'))
+        h('div', { className: 'voice-line', style: { margin: '12px 0' } },
+          h('span', { style: { flex: 1 } }, works.length, ' 部作品 · ', fmtChars(capacity.chars)),
+          h(Btn, { ghost: true, onClick: onImport, disabled: !!busy, style: { padding: '5px 10px' } }, h(Icon, { name: 'plus' }), '导入作品')),
+        works.map(work => {
+          const evidence = snap.sources?.find(s => s.workId === work.workId)?.evidenceCount ?? 0
+          const measured = work.status === 'measured'
+          return h(Card, { key: work.workId, style: { padding: '14px 14px 8px', borderRadius: 10, marginBottom: 10 } },
+            h('div', { className: 'voice-line' },
+              h(Icon, { name: 'book', size: 18, style: { color: T.accent } }),
+              h('strong', { title: work.title, style: { flex: 1, fontSize: 15, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, work.title),
+              h(Tag, { tone: work.sourceType === 'own' ? 'accent' : 'line' }, work.sourceType === 'own' ? '我的旧稿' : '参考作品')),
+            h('div', { className: 'voice-hint', style: { marginTop: 6 } },
+              work.chapters, ' 章 · ', fmtChars(work.chars), ' · ', h('span', { style: { color: measured ? T.ok : T.mark } }, measured ? '已统计' : '待统计')),
+            h('div', { className: 'voice-line voice-actions', style: { borderTop: `1px solid ${T.line}`, marginTop: 10, paddingTop: 5 } },
+              h(Btn, { quiet: true, disabled: !!busy, onClick: () => onMeasure([work.workId]) }, busy === work.workId ? '统计中…' : measured ? '重新统计' : '开始统计'),
+              evidence ? h(Btn, { quiet: true, onClick: () => onEvidence({ workId: work.workId }), style: { color: T.accent } }, '证据 ', evidence) : null,
+              h('span', { style: { flex: 1 } }),
+              h(Btn, { quiet: true, disabled: !!busy, onClick: () => onRemove(work) }, '移除')))
+        }),
+        h('div', { className: 'voice-hint' }, '书架容量 ', works.length, ' / ', capacity.worksLimit ?? 20, ' 部 · ', fmtChars(capacity.chars), ' / ', fmtChars(capacity.charsLimit)),
+        snap.profile && works.some(w => !snap.profile.sources.some(s => s.workId === w.workId))
+          ? h('p', { className: 'voice-hint' }, '有作品尚未纳入当前档案。新增作品不会自动更新档案的统计区间。') : null)
     }
 
     function SourceMap({ sources, totalEvidence, onEvidence }) {
@@ -454,7 +513,7 @@ window.__ModuleLoader__.load({
         style: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 64px 28px', gap: 7, alignItems: 'center', padding: '6px 0', borderBottom: `1px solid ${T.line}` },
       },
         h('div', { style: { minWidth: 0 } },
-          h('div', { style: { display: 'flex', alignItems: 'center', gap: 5, fontSize: 10.2, color: T.ink, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
+          h('div', { style: { display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, color: T.ink, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
             `《${source.title}》`, h(Tag, { tone: source.role === 'own' ? 'mark' : 'line' }, roleName(source.role)),
             h(Mono, null, `${source.chapters ?? 0} 章`))),
         h('div', { style: { height: 5, background: T.card2, position: 'relative', overflow: 'hidden' } },
@@ -465,119 +524,93 @@ window.__ModuleLoader__.load({
         h(Mono, null, `共 ${totalEvidence ?? 0} 条`)))
     }
 
-    function ProfileTab({ snap, onBrief, briefBusy, onCreateProfile, onSaveWeights, saving, onExtract, extracting, onMirror, onEvidence, onHistory, onRules, onPersonas, onReader }) {
-      const profile = snap?.profile
-      if (!profile) {
-        return h(Empty, {
-          icon: 'sliders', title: '还没有风格档案',
-          lines: ['档案由书架里的作品统计而来：统计全在本地，零模型。', snap?.works?.length ? '书架里已有作品，可以直接用模板建一份。' : '先在「书架」导入至少一部作品。'],
-          action: snap?.works?.length ? '用模板建档案' : null, onAction: onCreateProfile,
-        })
-      }
-      const rules = (profile.rules ?? []).filter((rule) => rule.status !== 'rejected')
-      const confirmed = rules.filter((rule) => rule.status === 'confirmed')
-      const pending = rules.filter((rule) => rule.status === 'candidate')
-      const evidenceCount = profile.evidenceCount ?? rules.reduce((sum, rule) => sum + (rule.evidence ?? 0), 0)
-      const totalEvidence = (snap?.sources ?? []).reduce((sum, source) => sum + (source.evidenceCount ?? 0), 0) || evidenceCount
-      const global = profile.blend?.global ?? {}
+    function ProfileTab({ snap, onSaveWeights, saving, onExtract, onEvidence, onHistory, onRules, onPersonas, onReader, onLearn, onImport }) {
+      const profile = snap.profile
+      const [expanded, setExpanded] = React.useState(false)
+      if (!profile) return h(Empty, {
+        icon: 'sliders', title: '建立你的文风档案',
+        lines: snap.works.length
+          ? ['从已统计的作品生成节奏区间和模板技法。', '点击下方按钮会建立并确认这份档案，不调用模型。']
+          : ['先导入旧稿或参考作品。'],
+        action: !snap.works.length ? '导入作品' : null, onAction: onImport,
+      })
+      const rules = profile.rules.filter(r => r.status === 'confirmed')
+      const pending = profile.rules.filter(r => r.status === 'candidate').length
       return h('div', null,
-        h(Card, { marked: true, style: { marginTop: 13 } },
-          h('div', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
-            h(Mono, null, 'L1 · 风格身份'), h(Tag, { tone: profile.status === 'confirmed' ? 'ok' : 'mark' }, profile.status === 'confirmed' ? '已确认' : '待确认'),
-            profile.provisional ? h(Tag, { tone: 'mark' }, '低置信') : null, h('span', { style: { flex: 1 } }),
-            h(Mono, null, `v${profile.version}`)),
-          h('div', { style: { fontFamily: T.serif, fontSize: 15.5, lineHeight: 1.7, letterSpacing: '.02em', marginTop: 7 } }, profile.identity?.summary ?? '还没有总则。'),
-          h('div', { style: { display: 'flex', gap: 9, flexWrap: 'wrap', marginTop: 6 } },
-            h(Mono, null, `${confirmed.length} 条技法`), h(Mono, null, `${evidenceCount} 条证据`), h(Mono, null, `${profile.sources?.length ?? 0} 部来源`)),
-          h('div', { style: { display: 'flex', gap: 5, flexWrap: 'wrap', marginTop: 8 } },
-            (profile.modes ?? []).map((mode) => h('span', {
-              key: mode.id,
-              style: { display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 9.3, border: `1px solid ${T.line2}`, borderRadius: 2, padding: '2px 6px', color: T.muted },
-            }, h('i', { style: { width: 4, height: 4, borderRadius: 99, background: MODE_COLOR[mode.id] ?? T.accent } }), mode.name,
-              h(Mono, { style: { color: T.faint } }, `${Math.round((Number(global[mode.id]) || 0) * 100)}%`))))),
-        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', border: `1px solid ${T.line}`, borderRight: 0, marginTop: 10 } },
-          [['技法', confirmed.length], ['证据', evidenceCount], ['来源', profile.sources?.length ?? 0], ['版本', `v${profile.version}`]].map(([label, value], index) => h('div', {
-            key: label, style: { padding: '7px 8px', borderRight: `1px solid ${T.line}`, background: T.card },
-          }, h('div', { style: { fontFamily: T.mono, fontSize: 14, color: T.ink } }, value), h(Mono, null, label)))),
-        h('button', {
-          type: 'button', onClick: onMirror,
-          style: {
-            width: '100%', marginTop: 10, textAlign: 'left', cursor: 'pointer', border: `1px solid ${T.accent}`,
-            background: T.accent, color: T.accentInk, borderRadius: 2, padding: '10px 12px', position: 'relative', fontFamily: T.sans,
-          },
-        },
-          h(Mono, { style: { color: T.accentInk, opacity: 0.75 } }, 'MIRROR · 主操作'),
-          h('div', { style: { fontFamily: T.serif, fontSize: 15, marginTop: 3, letterSpacing: '.03em' } }, '对照一段'),
-          h('div', { style: { fontSize: 9.3, opacity: 0.8, marginTop: 3, lineHeight: 1.5, paddingRight: 16 } }, '用一段真实文本检验这份档案：哪里命中、哪里偏离、为什么。不评分，只给位置与来源。'),
-          h('span', { style: { position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', fontFamily: T.mono, opacity: 0.8 } }, '→')),
-        h(SectionHead, { kicker: 'Provenance', title: '来源与证据', action: '全部', onAction: () => onEvidence({}) }),
-        h(SourceMap, { sources: snap.sources, totalEvidence, onEvidence }),
-        h(SectionHead, { kicker: 'Rules', title: '核心选择', action: '从作品提取', onAction: onExtract }),
-        rules.slice(0, 6).map((rule) => h('div', {
-          key: rule.id, onClick: () => onEvidence({ ruleId: rule.id }),
-          style: { display: 'flex', gap: 8, alignItems: 'flex-start', padding: '7px 0', borderBottom: `1px solid ${T.line}`, cursor: 'pointer' },
-        },
-          h('i', { style: { width: 5, height: 5, borderRadius: 99, background: rule.status === 'confirmed' ? T.ok : T.mark, marginTop: 5, flex: '0 0 auto' } }),
-          h('div', { style: { flex: 1, minWidth: 0 } },
-            h('div', { style: { fontSize: 10.6, lineHeight: 1.5, color: T.ink } }, rule.title),
-            h(Mono, null, `${(rule.scope ?? []).map((scene) => SCENE_LABEL[scene] ?? scene).join(' / ') || '通用'} · ${ruleStatusLabel(rule.status)}`)),
-          h(Mono, { style: { color: T.accent, whiteSpace: 'nowrap' } }, `证据 ${rule.evidence ?? 0}`))),
-        pending.length ? h('div', { style: { marginTop: 6, fontSize: 9, color: T.mark } }, `另有 ${pending.length} 条待确认，在「学习」里处理。`) : null,
-        h(SectionHead, { kicker: 'Weights', title: '模式权重', action: null }),
-        h(WeightEditor, { profile, onSave: onSaveWeights, saving }),
-        h(SectionHead, { kicker: 'Timeline', title: '档案时间线', action: '查看', onAction: onHistory }),
-        h(SectionHead, { kicker: 'Rules', title: '规则包', action: '查看', onAction: onRules }),
-        h('div', { style: { display: 'flex', alignItems: 'center', gap: 7, padding: '3px 0 5px', fontSize: 9.5, color: T.muted } },
-          h(Icon, { name: 'sliders', size: 13, style: { color: T.accent } }),
-          h('span', null, `${(snap?.enabledPacks ?? []).length} 个启用 · ${(snap?.packs ?? []).length} 个可用 · 默认关`)),
-        h(SectionHead, { kicker: 'Personas', title: '人物卡', action: '查看', onAction: onPersonas }),
-        h('div', { style: { display: 'flex', alignItems: 'center', gap: 7, padding: '3px 0 5px', fontSize: 9.5, color: T.muted } },
-          h(Icon, { name: 'book', size: 13, style: { color: T.accent } }),
-          h('span', null, `${(snap?.personas ?? []).length} 张 · ${(snap?.personas ?? []).filter((persona) => persona.status === 'confirmed').length} 张已确认`)),
-        h(SectionHead, { kicker: 'Reader', title: '读者偏好', action: '查看', onAction: onReader }),
-        h('div', { style: { display: 'flex', alignItems: 'center', gap: 7, padding: '3px 0 5px', fontSize: 9.5, color: T.muted } },
-          h(Icon, { name: 'spark', size: 13, style: { color: T.accent } }),
-          h('span', null, `${(snap?.reader?.items ?? []).length} 条 · ${snap?.reader?.enabled ? '已开' : '默认关'}`)),
-        h('div', { style: { display: 'flex', alignItems: 'center', gap: 7, padding: '5px 0', fontSize: 9.5, color: T.muted } },
-          h(Icon, { name: 'history', size: 13, style: { color: T.accent } }),
-          h('span', null, `当前 v${profile.version} · revision ${snap.revision ?? profile.revision ?? '—'}`),
-          h('span', { style: { flex: 1 } }),
-          h(Btn, { quiet: true, onClick: onBrief, disabled: briefBusy, style: { color: T.accent, fontSize: 9.5 } }, briefBusy ? '编译中…' : '生成简报')),
-        h('div', {
-          style: { marginTop: 4, borderLeft: `2px solid ${T.mark}`, background: T.card2, padding: '6px 9px', fontSize: 9, lineHeight: 1.65, color: T.muted },
-        }, h('b', { style: { color: T.mark } }, '这一版不做什么 '), '没有文笔分、相似度、排行榜。档案的每一句都能回到原文；不能追溯的，标“未匹配”。'))
+        h(Card, { style: { marginTop: 14, padding: 14, borderRadius: 10 } },
+          h('div', { className: 'voice-line', style: { flexWrap: 'wrap' } },
+            h('strong', { style: { fontSize: 15, flex: 1 } }, profile.name || '文风档案'),
+            h(Mono, null, 'v', profile.version),
+            h(Tag, { tone: profile.status === 'confirmed' ? 'ok' : 'mark' }, profile.status === 'confirmed' ? '已确认' : '待确认')),
+          h('div', { style: { margin: '10px 0', lineHeight: 1.8 } }, profile.identity?.summary ?? '还没有总则。'),
+          h('div', { className: 'voice-line', style: { flexWrap: 'wrap' } },
+            profile.provisional ? h(Tag, { tone: 'mark' }, '低置信') : null,
+            h(Mono, null, profile.sources.length, ' 部来源 · ', rules.length, ' 条技法 · ', profile.evidenceCount, ' 条证据'))),
+        pending ? h('button', { type: 'button', className: 'voice-row', onClick: onLearn, style: { color: T.accent } },
+          h(Icon, { name: 'spark' }), h('span', { style: { flex: 1 } }, pending, ' 条技法等你确认'), h(Icon, { name: 'arrow' })) : null,
+        h('div', { className: 'voice-links' },
+          [['规则包','sliders',onRules],['人物卡','book',onPersonas],['读者偏好','spark',onReader],['版本记录','history',onHistory]].map(([title,icon,open]) =>
+            h('button', { key: title, type: 'button', onClick: open, className: 'voice-row' }, h(Icon, { name: icon, size: 16, style: { color: T.accent } }), title))),
+        h(SectionHead, { title: '模式权重' }),
+        h(WeightEditor, { key: `${profile.id}/${profile.revision}`, profile, onSave: onSaveWeights, saving }),
+        h(SectionHead, { title: '已确认技法', action: '从作品提取', onAction: onExtract }),
+        h('div', { className: 'voice-hint' }, '提取会调用模型。点开技法可查看写法和原文证据。'),
+        rules.slice(0, expanded ? rules.length : 5).map(rule =>
+          h('button', { key: rule.id, type: 'button', className: 'voice-row', onClick: () => onEvidence({ ruleId: rule.id }) },
+            h('span', { style: { flex: 1 } }, rule.title),
+            h(Mono, null, rule.evidence ? '证据 ' + rule.evidence : '无引文'), h(Icon, { name: 'arrow' }))),
+        rules.length > 5 ? h('button', { type: 'button', className: 'voice-link', 'aria-expanded': expanded, onClick: () => setExpanded(!expanded) },
+          expanded ? '收起' : '查看全部 ' + rules.length + ' 条') : null,
+        h(SectionHead, { title: '来源与证据', action: '查看全部', onAction: () => onEvidence({}) }),
+        h(SourceMap, { sources: snap.sources, totalEvidence: profile.evidenceCount }))
     }
 
-    function LearnTab({ snap, onAccept, onReject, onSetRule, onHistory }) {
+    function LearnTab({ snap, onAccept, onReject, onSetRule, onHistory, onEvidence, busy }) {
       const pending = snap?.pending ?? []
+      const [limit, setLimit] = React.useState(6)
       const history = snap?.history ?? []
+      const rules = (snap?.profile?.rules ?? []).filter(rule => rule.status === 'candidate')
       return h('div', null,
-        h('div', {
-          style: { marginTop: 13, borderLeft: `2px solid ${T.mark}`, background: T.card2, padding: '6px 9px', fontSize: 9, lineHeight: 1.65, color: T.muted },
-        }, h('b', { style: { color: T.mark } }, '只记录，不自动升级 '), '同一条意见出现两次才进候选；你确认后才写进档案，且可回滚。'),
-        h(SectionHead, { kicker: 'Candidates', title: '待确认', action: String(pending.length), onAction: null }),
-        pending.length ? pending.map((candidate) => h(Card, { key: candidate.id, marked: true, style: { marginBottom: 7 } },
+        h(SectionHead, { title: '待确认技法', action: String(rules.length) }),
+        rules.length ? rules.map(rule => h(Card, { key: rule.id, style: { marginBottom: 10, padding: 14, borderRadius: 10 } },
+          h('div', { className: 'voice-line' },
+            h('strong', { style: { flex: 1, fontSize: 15 } }, rule.title),
+            h(Tag, { tone: 'accent' }, rule.scope?.map(s => SCENE_LABEL[s] ?? s).join(' / ') || '通用')),
+          h('div', { style: { margin: '8px 0', lineHeight: 1.8 } }, rule.instruction),
+          rule.evidenceItems?.length ? h('div', { style: { borderLeft: `3px solid ${T.line2}`, padding: '5px 10px', margin: '10px 0', color: T.muted } },
+            h('div', { style: { fontFamily: T.serif, fontSize: 14, lineHeight: 1.8 } }, '“', rule.evidenceItems[0].quote, '”'),
+            h('div', { className: 'voice-line', style: { flexWrap: 'wrap' } },
+              h(Mono, { style: { flex: 1 } }, snap.sources.find(s => s.workId === rule.evidenceItems[0].workId)?.title ?? '未匹配', rule.evidenceItems[0].chapter ? ' · 第 ' + rule.evidenceItems[0].chapter + ' 章' : ''),
+              h('button', { type: 'button', className: 'voice-link', onClick: () => onEvidence({ ruleId: rule.id }) }, '查看证据'))) : h('p', { className: 'voice-hint' }, '没有原文引文，请核对后再确认。'),
+          rule.counterexamples ? h('p', { style: { color: T.mark } }, '另有 ', rule.counterexamples, ' 条反例，请一并核对。') : null,
+          h('div', { className: 'voice-line' },
+            h(Btn, { primary: true, disabled: !!busy, onClick: () => onSetRule(rule, 'confirmed') }, h(Icon, { name: 'check' }), '确认技法'),
+            h(Btn, { quiet: true, disabled: !!busy, onClick: () => onSetRule(rule, 'rejected') }, '忽略技法'))))
+          : h('div', { className: 'voice-hint' }, '暂无待确认技法。从档案页提取后，在这里逐条核对原文。'),
+        h(SectionHead, { title: '反馈候选', action: String(pending.length) }),
+        pending.length ? pending.slice(0, limit).map((candidate) => h(Card, { key: candidate.id, marked: true, style: { marginBottom: 7 } },
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
             h(Mono, null, candidate.kind === 'like' ? 'L3 · 正向' : 'L3 · 改稿'),
-            h(Tag, { tone: 'line' }, `支持 ${candidate.supports ?? 1} · 反例 0`)),
-          h('div', { style: { fontSize: 10.6, lineHeight: 1.65, color: T.ink, marginTop: 6 } }, candidate.text),
+            h(Tag, { tone: 'line' }, `支持 ${candidate.supports ?? 1} 次`)),
+          h('div', { style: { fontSize: 13, lineHeight: 1.65, color: T.ink, marginTop: 6 } }, candidate.text),
           h('div', { style: { display: 'flex', gap: 6, marginTop: 8 } },
-            h(Btn, { primary: true, onClick: () => onAccept(candidate), style: { flex: 1, padding: '5px 8px', fontSize: 10 } }, '确认，写进档案'),
-            h(Btn, { ghost: true, onClick: () => onReject(candidate), style: { padding: '5px 8px', fontSize: 10 } }, '忽略'))))
-          : h('div', { style: { fontSize: 9.5, color: T.faint, padding: '6px 0 2px' } }, '没有待确认候选。在对话里用 voice_feedback 记录同一条意见两次，或从作品提取技法。'),
+            h(Btn, { primary: true, disabled: !!busy, onClick: () => onAccept(candidate), style: { flex: 1, padding: '5px 8px', fontSize: 13 } }, '确认，写进档案'),
+            h(Btn, { ghost: true, disabled: !!busy, onClick: () => onReject(candidate), style: { padding: '5px 8px', fontSize: 13 } }, '忽略'))))
+          : h('div', { style: { fontSize: 12, color: T.muted, padding: '6px 0 2px' } }, '相同场景下重复的反馈会在汇总后成为候选，等你确认。'),
+        pending.length > limit ? h(Btn, { ghost: true, onClick: () => setLimit(limit + 6) }, '查看更多反馈') : null,
         h(SectionHead, { kicker: 'Versions', title: '版本记录', action: '查看', onAction: onHistory }),
         history.slice(0, 4).map((item) => h('div', { key: `${item.version}-${item.revision ?? 'x'}`, style: { display: 'flex', gap: 8, padding: '7px 0', borderBottom: `1px solid ${T.line}` } },
-          h('i', { style: { width: 5, height: 5, borderRadius: 99, background: item.current ? T.ok : T.faint, marginTop: 5 } }),
+          h('i', { style: { width: 5, height: 5, borderRadius: 99, background: item.current ? T.ok : T.muted, marginTop: 5 } }),
           h('div', { style: { flex: 1, minWidth: 0 } },
-            h('div', { style: { fontSize: 10.4, color: T.ink } }, `v${item.version} · ${ACTION_LABEL[item.action] ?? item.action ?? '写档案'}`),
-            h(Mono, null, `${fmtTime(item.at)}${item.restoredFrom ? ` · 恢复自 v${item.restoredFrom}` : ''}`)),
-          h(Mono, { style: { color: item.current ? T.ok : T.faint } }, item.current ? '当前' : ''))),
+            h('div', { style: { fontSize: 13, color: T.ink } }, `v${item.version} · ${ACTION_LABEL[item.action] ?? item.action ?? '写档案'}`),
+            h(Mono, null, `${fmtTime(item.at)}${item.restoredFrom ? ` · 恢复自${Number.isInteger(item.restoredFrom) ? '修订 ' : '版本 '}${item.restoredFrom}` : ''}`)),
+          h(Mono, { style: { color: item.current ? T.ok : T.muted } }, item.current ? '当前' : ''))),
         h(SectionHead, { kicker: 'Recent', title: '最近', action: null }),
-        (snap?.feedback ?? []).slice(0, 4).map((event) => h('div', { key: event.id, style: { display: 'flex', gap: 7, padding: '6px 0', borderBottom: `1px solid ${T.line}`, fontSize: 9.5, color: T.muted } },
-          h(Icon, { name: 'clock', size: 12, style: { color: T.faint, marginTop: 1 } }),
+        (snap?.feedback ?? []).slice(0, 4).map((event) => h('div', { key: event.id, style: { display: 'flex', gap: 7, padding: '6px 0', borderBottom: `1px solid ${T.line}`, fontSize: 12, color: T.muted } },
+          h(Icon, { name: 'clock', size: 12, style: { color: T.muted, marginTop: 1 } }),
           h('span', { style: { flex: 1 } }, event.text || event.kind),
           h(Mono, null, fmtTime(event.at)))),
-        !pending.length && !(snap?.feedback ?? []).length ? h('div', { style: { fontSize: 9.5, color: T.faint, padding: '6px 0' } }, '还没有反馈记录。') : null)
+        !pending.length && !(snap?.feedback ?? []).length ? h('div', { style: { fontSize: 12, color: T.muted, padding: '6px 0' } }, '还没有反馈记录。') : null)
     }
 
     /* ════════════════════════════════════════════════════════════════════════
@@ -628,7 +661,12 @@ window.__ModuleLoader__.load({
         }
         const seq = loadSeq.current + 1
         loadSeq.current = seq
-        const requestedChapter = Number(chapter) || 1
+        const requestedChapter = Number(chapter)
+        if (!Number.isInteger(requestedChapter) || requestedChapter < 1) {
+          setChapterBusy(false)
+          onToast('请输入有效的章节序号。')
+          return
+        }
         setChapterBusy(true)
         try {
           const data = await remote.chapterText(sessionId, {
@@ -648,7 +686,7 @@ window.__ModuleLoader__.load({
         setBusy(true)
         try {
           await remote.readerToggle(sessionId, { book: snap?.book, on: !enabled }).then(unwrap)
-          onChanged?.()
+          await onChanged?.()
           onToast?.(enabled ? '读者偏好已关' : '读者偏好已开')
         } catch (cause) {
           onToast?.(String(cause?.message ?? cause))
@@ -671,7 +709,7 @@ window.__ModuleLoader__.load({
             polarity, strength, reader: reader.trim() || undefined,
           }).then(unwrap)
           setSelected(null)
-          onChanged?.()
+          await onChanged?.()
           onToast?.('读者评分已记录，待作者确认')
         } catch (cause) {
           onToast?.(String(cause?.message ?? cause))
@@ -684,7 +722,7 @@ window.__ModuleLoader__.load({
         setBusy(true)
         try {
           await remote.readerDecide(sessionId, { book: snap?.book, ids: [item.id], status }).then(unwrap)
-          onChanged?.()
+          await onChanged?.()
           onToast?.(status === 'confirmed' ? '已确认这条读者偏好' : '已拒绝')
         } catch (cause) {
           onToast?.(String(cause?.message ?? cause))
@@ -693,27 +731,27 @@ window.__ModuleLoader__.load({
         }
       }
 
-      const selectStyle = { width: '100%', background: T.card, color: T.ink, border: `1px solid ${T.line}`, borderRadius: 2, padding: '6px 7px', fontFamily: T.sans, fontSize: 10.5 }
+      const selectStyle = { width: '100%', background: T.card, color: T.ink, border: `1px solid ${T.line}`, borderRadius: 7, padding: '6px 7px', fontFamily: T.sans, fontSize: 13 }
       return h(Sheet, {
         kicker: 'Reader', title: '读者偏好', onClose,
         footer: h(Btn, { ghost: true, onClick: onClose, style: { width: '100%' } }, '回到档案'),
       },
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, margin: '2px 0 8px' } },
-          h('div', { style: { flex: 1, fontSize: 9.4, lineHeight: 1.55, color: T.muted } },
-            '默认关；作者确认后的读者偏好才进 voice_brief 的【写法】和 beat。读者评分不是作品质量分。'),
-          h(Btn, { quiet: true, onClick: toggle, disabled: busy, style: { fontSize: 9.5 } }, enabled ? '关闭' : '开启')),
+          h('div', { style: { flex: 1, fontSize: 12, lineHeight: 1.55, color: T.muted } },
+            '开启后，只有你确认的偏好会进入写作简报。星级代表读者喜好。'),
+          h(Btn, { quiet: true, onClick: toggle, disabled: busy, style: { fontSize: 12 } }, enabled ? '停用偏好' : '开启偏好')),
         works.length ? h(Card, { style: { marginBottom: 9 } },
-          h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 62px 58px', gap: 6 } },
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 48px 76px', gap: 6 } },
             h('select', {
-              value: workId,
-              onChange: (event) => { loadSeq.current += 1; setWorkId(event.target.value); setChapterData(null); setSelected(null) },
+              value: workId, 'aria-label': '读者引用作品',
+              onChange: (event) => { loadSeq.current += 1; setChapterBusy(false); setWorkId(event.target.value); setChapterData(null); setSelected(null) },
               style: selectStyle,
             }, works.map((work) => h('option', { key: work.workId, value: work.workId }, work.title))),
-            h('input', { value: chapter, onChange: (event) => { loadSeq.current += 1; setChapter(event.target.value); setChapterData(null); setSelected(null) }, inputMode: 'numeric', style: selectStyle, placeholder: '章' }),
-            h(Btn, { ghost: true, onClick: loadChapter, disabled: chapterBusy, style: { padding: '5px 6px', fontSize: 9.2 } }, chapterBusy ? '载入…' : '载入本章')),
+            h('input', { value: chapter, 'aria-label': '读者引用章号', onChange: (event) => { loadSeq.current += 1; setChapterBusy(false); setChapter(event.target.value); setChapterData(null); setSelected(null) }, inputMode: 'numeric', style: selectStyle, placeholder: '章' }),
+            h(Btn, { ghost: true, onClick: loadChapter, disabled: chapterBusy, style: { padding: '5px 6px', fontSize: 12 } }, chapterBusy ? '载入…' : '载入本章')),
           chapterData ? h('div', null,
-            h('div', { style: { fontSize: 8.8, color: T.faint, marginTop: 6 } },
-              `${chapterData.chapterTitle ?? ''} · 点一段作为引用（存章节/位置/hash）`),
+            h('div', { style: { fontSize: 12, color: T.muted, marginTop: 6 } },
+              `${chapterData.chapterTitle ?? ''} · 点一段作为引用（记录章节和原文位置）`),
             h('div', {
               style: { maxHeight: 210, overflow: 'auto', border: `1px solid ${T.line}`, background: T.bg, marginTop: 5 },
             }, paragraphs.length ? paragraphs.map((paragraph) => h('button', {
@@ -724,11 +762,11 @@ window.__ModuleLoader__.load({
                 display: 'block', width: '100%', textAlign: 'left', cursor: 'pointer',
                 appearance: 'none', border: 0, borderLeft: `2px solid ${selected?.start === paragraph.start ? T.mark : 'transparent'}`,
                 background: selected?.start === paragraph.start ? T.accentSoft : 'transparent',
-                padding: '5px 8px', fontFamily: T.sans, fontSize: 9.6, lineHeight: 1.6, color: T.ink,
+                padding: '5px 8px', fontFamily: T.sans, fontSize: 12, lineHeight: 1.6, color: T.ink,
               },
-            }, paragraph.text)) : h('div', { style: { padding: 8, fontSize: 9.4, color: T.faint } }, '这一章没有可引用的段落。')),
-            selected ? h('div', { style: { marginTop: 6, padding: '6px 8px', background: T.card2, borderLeft: `2px solid ${T.mark}`, fontSize: 9.4, lineHeight: 1.6, color: T.ink } },
-              `已选：「${selected.text.slice(0, 80)}${selected.text.length > 80 ? '…' : ''}」`) : h('div', { style: { marginTop: 5, fontSize: 8.8, color: T.faint } }, '还没有选段落。')) : h('div', { style: { marginTop: 6, fontSize: 8.8, color: T.faint } }, '选作品和章后点「载入本章」，就能从原文里选喜欢/不喜欢的段落。'),
+            }, paragraph.text)) : h('div', { style: { padding: 8, fontSize: 12, color: T.muted } }, '这一章没有可引用的段落。')),
+            selected ? h('div', { style: { marginTop: 6, padding: '6px 8px', background: T.card2, borderLeft: `2px solid ${T.mark}`, fontSize: 12, lineHeight: 1.6, color: T.ink } },
+              `已选：「${selected.text.slice(0, 80)}${selected.text.length > 80 ? '…' : ''}」`) : h('div', { style: { marginTop: 5, fontSize: 12, color: T.muted } }, '还没有选段落。')) : h('div', { style: { marginTop: 6, fontSize: 12, color: T.muted } }, '选作品和章后点「载入本章」，就能从原文里选喜欢/不喜欢的段落。'),
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 4, marginTop: 7 } },
             [1, 2, 3, 4, 5].map((value) => h('button', {
               key: value,
@@ -741,22 +779,22 @@ window.__ModuleLoader__.load({
               },
             }, value <= strength ? '★' : '☆')),
             h(Mono, { style: { marginLeft: 4 } }, `${strength}/5`)),
-          h('div', { style: { display: 'flex', gap: 6, marginTop: 6, alignItems: 'center' } },
-            h(Btn, { primary: polarity === 'like', ghost: polarity !== 'like', onClick: () => setPolarity('like'), style: { flex: 1, padding: '4px 7px', fontSize: 9.5 } }, '喜欢'),
-            h(Btn, { primary: polarity === 'dislike', ghost: polarity !== 'dislike', onClick: () => setPolarity('dislike'), style: { flex: 1, padding: '4px 7px', fontSize: 9.5 } }, '不喜欢'),
+          h('div', { style: { display: 'flex', gap: 6, marginTop: 6, alignItems: 'center', flexWrap: 'wrap' } },
+            h(Btn, { primary: polarity === 'like', ghost: polarity !== 'like', onClick: () => setPolarity('like'), style: { flex: 1, padding: '4px 7px', fontSize: 12 } }, '喜欢'),
+            h(Btn, { primary: polarity === 'dislike', ghost: polarity !== 'dislike', onClick: () => setPolarity('dislike'), style: { flex: 1, padding: '4px 7px', fontSize: 12 } }, '不喜欢'),
             h('input', { value: reader, onChange: (event) => setReader(event.target.value), style: { ...selectStyle, width: 92, flex: '0 0 92px' }, placeholder: '读者（可空）' })),
-          h(Btn, { primary: true, onClick: record, disabled: busy || !selected, style: { width: '100%', marginTop: 7, padding: '6px 8px' } }, busy ? '保存中…' : '记录这条评分')) : h('div', { style: { fontSize: 9.5, color: T.faint, padding: '4px 0 8px' } }, '先导入作品，读者才能引用。'),
+          h(Btn, { primary: true, onClick: record, disabled: busy || !selected, style: { width: '100%', marginTop: 7, padding: '6px 8px' } }, busy ? '保存中…' : '记录这条评分')) : h('div', { style: { fontSize: 12, color: T.muted, padding: '4px 0 8px' } }, '先导入作品，读者才能引用。'),
         h(SectionHead, { kicker: 'Signals', title: '已记录', action: String(items.length), onAction: null }),
         items.length ? items.map((item) => h(Card, { key: item.id, style: { marginBottom: 6 } },
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
             h(Tag, { tone: item.status === 'confirmed' ? 'ok' : item.status === 'rejected' ? 'muted' : 'mark' },
               item.status === 'confirmed' ? '已确认' : item.status === 'rejected' ? '已拒绝' : '待确认'),
             h(Mono, null, `${item.polarity === 'like' ? '喜欢' : item.polarity === 'dislike' ? '不喜欢' : '偏好未知'} · ${item.strength} 星 · 第 ${item.chapter} 章`)),
-          h('div', { style: { fontSize: 9.8, lineHeight: 1.6, color: T.ink, marginTop: 5 } }, `「${item.quote}」`),
+          h('div', { style: { fontSize: 12, lineHeight: 1.6, color: T.ink, marginTop: 5 } }, `「${item.quote}」`),
           item.status === 'pending' ? h('div', { style: { display: 'flex', gap: 6, marginTop: 7 } },
-            h(Btn, { primary: true, onClick: () => decide(item, 'confirmed'), disabled: busy, style: { flex: 1, padding: '4px 7px', fontSize: 9.5 } }, '确认进简报'),
-            h(Btn, { ghost: true, onClick: () => decide(item, 'rejected'), disabled: busy, style: { padding: '4px 7px', fontSize: 9.5 } }, '拒绝')) : null))
-          : h('div', { style: { fontSize: 9.5, color: T.faint, padding: '4px 0' } }, '还没有读者评分。'))
+            h(Btn, { primary: true, onClick: () => decide(item, 'confirmed'), disabled: busy, style: { flex: 1, padding: '4px 7px', fontSize: 12 } }, '确认进简报'),
+            h(Btn, { ghost: true, onClick: () => decide(item, 'rejected'), disabled: busy, style: { padding: '4px 7px', fontSize: 12 } }, '拒绝')) : null))
+          : h('div', { style: { fontSize: 12, color: T.muted, padding: '4px 0' } }, '还没有读者评分。'))
     }
 
     function PersonaSheet({ snap, onClose, remote, sessionId, onChanged, onToast }) {
@@ -782,7 +820,7 @@ window.__ModuleLoader__.load({
         try {
           await remote.setPersonaStatus(sessionId, { book: snap?.book, personaId: persona.personaId, status }).then(unwrap)
           setDetail(null)
-          onChanged?.()
+          await onChanged?.()
           onToast?.(status === 'confirmed' ? `已确认「${persona.name}」` : `已拒绝「${persona.name}」`)
         } catch (cause) {
           onToast?.(String(cause?.message ?? cause))
@@ -794,38 +832,38 @@ window.__ModuleLoader__.load({
         kicker: 'Personas', title: '人物卡', onClose,
         footer: h(Btn, { ghost: true, onClick: onClose, style: { width: '100%' } }, '回到档案'),
       },
-        h('div', { style: { fontSize: 9.4, lineHeight: 1.65, color: T.muted, padding: '2px 0 8px' } },
+        h('div', { style: { fontSize: 12, lineHeight: 1.65, color: T.muted, padding: '2px 0 8px' } },
           '人物卡默认是 candidate；作者确认后才会进 getPersonaBrief 和 beat 的 personaText。全部对白证据不能确认。'),
         detail ? h(Card, { marked: true, style: { marginBottom: 8 } },
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
-            h('div', { style: { flex: 1, fontSize: 10.8, fontWeight: 600, color: T.ink } }, `${detail.name} · 主张与证据`),
-            h(Btn, { quiet: true, onClick: () => setDetail(null), style: { fontSize: 9.2 } }, '收起')),
+            h('div', { style: { flex: 1, fontSize: 13, fontWeight: 600, color: T.ink } }, `${detail.name} · 主张与证据`),
+            h(Btn, { quiet: true, onClick: () => setDetail(null), style: { fontSize: 12 } }, '收起')),
           (detail.claims ?? []).map((claim) => h('div', { key: claim.id, style: { marginTop: 8, borderTop: `1px solid ${T.line}`, paddingTop: 7 } },
             h(Mono, null, `${fieldLabel[claim.field] ?? claim.field}${claim.confidence != null ? ` · 置信 ${claim.confidence}` : ''}`),
-            h('div', { style: { fontSize: 10, lineHeight: 1.6, color: T.ink, marginTop: 3 } }, claim.text),
-            claim.situation ? h('div', { style: { fontSize: 9, color: T.faint, marginTop: 2 } }, `情境：${claim.situation}`) : null,
-            (claim.evidence ?? []).map((item, index) => h('div', { key: index, style: { fontSize: 9, lineHeight: 1.55, color: T.muted, marginTop: 3 } },
+            h('div', { style: { fontSize: 13, lineHeight: 1.6, color: T.ink, marginTop: 3 } }, claim.text),
+            claim.situation ? h('div', { style: { fontSize: 12, color: T.muted, marginTop: 2 } }, `情境：${claim.situation}`) : null,
+            (claim.evidence ?? []).map((item, index) => h('div', { key: index, style: { fontSize: 12, lineHeight: 1.55, color: T.muted, marginTop: 3 } },
               `第 ${item.chapter} 章 · ${channelLabel[item.channel] ?? item.channel}：「${item.quote}」`)),
-            (claim.counterEvidence ?? []).length ? h('div', { style: { fontSize: 9, lineHeight: 1.55, color: T.mark, marginTop: 3 } },
+            (claim.counterEvidence ?? []).length ? h('div', { style: { fontSize: 12, lineHeight: 1.55, color: T.mark, marginTop: 3 } },
               `反例：${claim.counterEvidence.map((item) => `第 ${item.chapter} 章「${item.quote}」`).join('；')}`) : null)))
           : null,
         personas.length ? personas.map((persona) => h(Card, { key: persona.personaId, style: { marginBottom: 7 } },
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
-            h('div', { style: { flex: 1, minWidth: 0, fontSize: 10.8, fontWeight: 600, color: T.ink } }, persona.name),
+            h('div', { style: { flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600, color: T.ink } }, persona.name),
             h(Tag, { tone: persona.status === 'confirmed' ? 'ok' : persona.status === 'rejected' ? 'muted' : 'mark' },
               persona.status === 'confirmed' ? '已确认' : persona.status === 'rejected' ? '已拒绝' : '候选')),
           h(Mono, { style: { marginTop: 5, display: 'block' } },
             `${persona.claims} 条主张 · ${persona.workId} · v${persona.revision}`),
           h('div', { style: { display: 'flex', gap: 6, marginTop: 8 } },
-            h(Btn, { quiet: true, disabled: detailBusy === persona.personaId, onClick: () => openDetail(persona), style: { fontSize: 9.5 } },
+            h(Btn, { quiet: true, disabled: !!detailBusy, onClick: () => openDetail(persona), style: { fontSize: 12 } },
               detailBusy === persona.personaId ? '读取中…' : '看主张/证据'),
             persona.status !== 'confirmed' ? h(Btn, {
-              primary: true, disabled: saving === persona.personaId, onClick: () => decide(persona, 'confirmed'),
-              style: { flex: 1, padding: '5px 8px', fontSize: 10 },
+              primary: true, disabled: !!saving, onClick: () => decide(persona, 'confirmed'),
+              style: { flex: 1, padding: '5px 8px', fontSize: 13 },
             }, saving === persona.personaId ? '保存中…' : '确认人物卡') : null,
             persona.status !== 'rejected' ? h(Btn, {
-              ghost: true, disabled: saving === persona.personaId, onClick: () => decide(persona, 'rejected'),
-              style: { padding: '5px 8px', fontSize: 10 },
+              ghost: true, disabled: !!saving, onClick: () => decide(persona, 'rejected'),
+              style: { padding: '5px 8px', fontSize: 13 },
             }, persona.status === 'confirmed' ? '撤销确认' : '拒绝') : null)))
           : h(Empty, { icon: 'book', title: '还没有人物卡', lines: ['先在对话里用 voice_persona extract 或 propose 生成候选。'] }))
     }
@@ -854,19 +892,19 @@ window.__ModuleLoader__.load({
         kicker: 'Rules', title: '规则包与许可', onClose,
         footer: h(Btn, { ghost: true, onClick: onClose, style: { width: '100%' } }, '回到档案'),
       },
-        h('div', { style: { fontSize: 9.4, lineHeight: 1.65, color: T.muted, padding: '2px 0 8px' } },
-          '规则包默认关；开启后 voice_check 才会带回 ruleFindings。来源与许可见 THIRD_PARTY_NOTICES.md / vendor/manifest.json。'),
+        h('div', { style: { fontSize: 12, lineHeight: 1.65, color: T.muted, padding: '2px 0 8px' } },
+          '规则包默认关闭，启用后会在写后检查中标出对应的句子。来源与许可见 THIRD_PARTY_NOTICES.md。'),
         packs.length ? packs.map((pack) => h(Card, { key: pack.id, style: { marginBottom: 7 } },
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
-            h('div', { style: { flex: 1, minWidth: 0, fontSize: 10.8, fontWeight: 600, color: T.ink } }, pack.title),
+            h('div', { style: { flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600, color: T.ink } }, pack.title),
             h(Btn, {
               quiet: true, disabled: Boolean(saving), onClick: () => togglePack(pack),
-              style: { fontSize: 9.2, padding: '3px 7px', color: enabled.has(pack.id) ? T.mark : T.accent },
-            }, saving === pack.id ? '保存中…' : (enabled.has(pack.id) ? '关闭' : '启用'))),
+              style: { fontSize: 12, padding: '3px 7px', color: enabled.has(pack.id) ? T.mark : T.accent },
+            }, saving === pack.id ? '保存中…' : (enabled.has(pack.id) ? '停用' : '启用'))),
           h(Mono, { style: { marginTop: 5, display: 'block' } },
             `${pack.ruleCount} 条 · ${pack.license} · ${pack.source?.project ?? '内置'} ${pack.source?.version ?? ''}`.trim()),
-          h('div', { style: { fontSize: 9.2, lineHeight: 1.6, color: T.faint, marginTop: 4 } },
-            pack.defaultEnabled ? '默认开' : '默认关；开启后 voice_check 才带回 ruleFindings')))
+          h('div', { style: { fontSize: 12, lineHeight: 1.6, color: T.muted, marginTop: 4 } },
+            pack.defaultEnabled ? '默认开' : '默认关闭')))
           : h(Empty, { icon: 'sliders', title: '还没有规则包', lines: ['内置规则包随插件发布；这里是只读清单。'] }))
     }
 
@@ -878,7 +916,7 @@ window.__ModuleLoader__.load({
       const selected = filter?.ruleId ? rules.find((rule) => rule.id === filter.ruleId) : null
       const workId = filter?.workId ?? null
       const work = (snap?.sources ?? []).find((source) => source.workId === workId)
-      const list = selected ? [selected] : rules.filter((rule) => !workId || (rule.evidenceItems ?? []).some((item) => item.workId === workId))
+      const list = selected ? [selected] : rules.filter((rule) => !workId || [...(rule.evidenceItems ?? []), ...(rule.counterEvidenceItems ?? [])].some((item) => item.workId === workId))
       const verify = async (key, item) => {
         setChecking(key)
         try {
@@ -894,55 +932,57 @@ window.__ModuleLoader__.load({
         kicker: work ? 'Evidence · 来源地图' : 'Evidence · 来源与证据',
         title: selected ? selected.title : work ? `《${work.title}》` : '来源与证据',
         onClose,
-        footer: h(Btn, { ghost: true, onClick: onClose, style: { width: '100%' } }, '回到档案'),
+        footer: h(Btn, { ghost: true, onClick: onClose, style: { width: '100%' } }, '返回'),
       },
-        h('div', { style: { fontSize: 9.3, lineHeight: 1.7, color: T.muted, marginBottom: 10 } },
-          '每一句都能回到原文；回查失败的标 stale，找不到来源的标“未匹配”。面板只读，不改档案。'),
+        h('div', { style: { fontSize: 12, lineHeight: 1.7, color: T.muted, marginBottom: 10 } },
+          '可核对引文是否仍在原章节。模板和手工技法可能没有引文。'),
         list.length ? list.map((rule) => h('div', { key: rule.id, style: { marginBottom: 12 } },
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
             h(Tag, { tone: rule.status === 'confirmed' ? 'ok' : 'mark' }, ruleStatusLabel(rule.status)),
-            h('div', { style: { fontSize: 10.8, fontWeight: 600 } }, rule.title),
+            h('div', { style: { fontSize: 13, fontWeight: 600 } }, rule.title),
             h('span', { style: { flex: 1 } }),
             h(Mono, null, `${(rule.evidenceItems ?? []).length} 条`)),
-          (rule.evidenceItems ?? []).filter((item) => !workId || item.workId === workId).map((item, index) => {
+          h('div', { style: { fontSize: 13, lineHeight: 1.75, marginTop: 6 } }, rule.instruction),
+          [...(rule.evidenceItems ?? []), ...(rule.counterEvidenceItems ?? [])].filter((item) => !workId || item.workId === workId).map((item, index) => {
             const source = (snap?.sources ?? []).find((entry) => entry.workId === item.workId)
             return h(Card, { key: `${rule.id}-${index}`, style: { marginTop: 6, padding: '9px 10px' } },
               h('div', { style: { display: 'flex', gap: 6, alignItems: 'center', marginBottom: 4 } },
+                item.role === 'counter' ? h(Tag, { tone: 'mark' }, '反例') : null,
                 h(Mono, null, source ? `《${source.title}》` : '未匹配'),
                 h(Mono, null, item.chapter ? `第 ${item.chapter} 章` : '章节未知'),
                 h('span', { style: { flex: 1 } }),
-                h(Mono, { style: { color: item.hash ? T.faint : T.mark } }, item.hash ? `hash ${String(item.hash).slice(0, 10)}` : '无 hash')),
-              h('div', { style: { fontFamily: T.serif, fontSize: 11.3, lineHeight: 1.8, color: T.ink } }, `「${item.quote}」`),
+                h(Mono, { style: { color: item.hash ? T.muted : T.mark } }, item.hash ? `hash ${String(item.hash).slice(0, 10)}` : '无 hash')),
+              h('div', { style: { fontFamily: T.serif, fontSize: 13, lineHeight: 1.8, color: T.ink } }, `「${item.quote}」`),
               h('div', { style: { display: 'flex', alignItems: 'center', gap: 6, marginTop: 3 } },
-                h('div', { style: { flex: 1, fontSize: 9, color: T.muted, lineHeight: 1.6 } },
+                h('div', { style: { flex: 1, fontSize: 12, color: T.muted, lineHeight: 1.6 } },
                   item.workId
                     ? (checks[`${rule.id}-${index}`]
                       ? (checks[`${rule.id}-${index}`].found ? '已回查：原文命中' : `未找到原文${checks[`${rule.id}-${index}`].hashMatch === false ? '，hash 不一致' : '，标 stale'}`)
                       : '来自当前书架；可回查原文')
                     : '旧证据没有 workId：无法定位，标未匹配，不补猜。'),
                 item.workId ? h(Btn, {
-                  quiet: true, disabled: checking === `${rule.id}-${index}`,
+                  quiet: true, locked: !!checking,
                   onClick: () => verify(`${rule.id}-${index}`, item),
-                  style: { fontSize: 9, color: checks[`${rule.id}-${index}`]?.found ? T.ok : T.accent },
+                  style: { fontSize: 12, color: checks[`${rule.id}-${index}`]?.found ? T.ok : T.accent },
                 }, checking === `${rule.id}-${index}` ? '回查中…' : '回查') : null))
-          }))) : h(Empty, { icon: 'link', title: '还没有可回查的证据', lines: ['先从作品提取技法，或在规则上补证据；没有原文的规则不能显示“已确认”。'] }))
+          }))) : h(Empty, { icon: 'link', title: '还没有可回查的证据', lines: ['从作品提取技法后，可在这里核对原文。'] }))
     }
 
     function TimelineSheet({ snap, onClose }) {
       const history = snap?.history ?? []
       return h(Sheet, {
         kicker: 'Timeline · 档案时间线', title: '档案为什么变成现在这样', onClose,
-        footer: h('div', { style: { fontSize: 9, color: T.faint, textAlign: 'center' } }, '0.2.0 只展示记录；回滚在对话：voice_profile rollback'),
+        footer: h('div', { style: { fontSize: 12, color: T.muted, textAlign: 'center' } }, '在对话中用 voice_profile rollback 回滚到指定版本。'),
       },
         history.length ? history.map((item) => h('div', { key: `${item.version}-${item.revision ?? 'x'}`, style: { padding: '8px 0', borderBottom: `1px solid ${T.line}` } },
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
-            h('span', { style: { fontFamily: T.mono, fontSize: 10, color: item.current ? T.ok : T.ink } }, `v${item.version}`),
-            h(Tag, { tone: item.current ? 'ok' : 'line' }, item.current ? '当前' : (ACTION_LABEL[item.action] ?? item.action ?? '写档案')),
+            h('span', { style: { fontFamily: T.mono, fontSize: 13, color: item.current ? T.ok : T.ink } }, `v${item.version}`),
+            h(Tag, { tone: item.current ? 'ok' : 'line' }, (item.current ? '当前 · ' : '') + (ACTION_LABEL[item.action] ?? item.action ?? '写档案')),
             h('span', { style: { flex: 1 } }),
             h(Mono, null, `rev ${item.revision ?? '未知'}`)),
           h(Mono, { style: { display: 'block', marginTop: 2 } }, `${fmtTime(item.at)}${item.restoredFrom ? ` · 恢复自 v${item.restoredFrom}` : ''}`),
-          (item.changes ?? []).map((change, index) => h('div', { key: index, style: { fontSize: 9.3, color: T.muted, marginTop: 3 } }, `· ${change.text}`)),
-          !(item.changes ?? []).length && !item.current ? h('div', { style: { fontSize: 9, color: T.faint, marginTop: 3 } }, '（没有可比较的变更）') : null))
+          (item.changes ?? []).map((change, index) => h('div', { key: index, style: { fontSize: 12, color: T.muted, marginTop: 3 } }, `· ${change.text}`)),
+          !(item.changes ?? []).length && !item.current ? h('div', { style: { fontSize: 12, color: T.muted, marginTop: 3 } }, '（没有可比较的变更）') : null))
           : h(Empty, { icon: 'history', title: '还没有版本记录', lines: ['确认档案、改权重、加技法都会留下快照。'] }))
     }
 
@@ -950,7 +990,7 @@ window.__ModuleLoader__.load({
       const value = Number(row.value)
       const band = row.band
       if (!Array.isArray(band)) {
-        return h('div', { style: { marginTop: 8, fontSize: 9.5, color: T.faint } }, `${row.label}：档案里没有区间`)
+        return h('div', { style: { marginTop: 8, fontSize: 12, color: T.muted } }, `${row.label}：档案里没有区间`)
       }
       const lo = Math.min(band[0], value)
       const hi = Math.max(band[1], value)
@@ -963,12 +1003,19 @@ window.__ModuleLoader__.load({
       const direction = row.direction === 'low' ? (length ? '偏短' : '偏低') : (length ? '偏长' : '偏高')
       return h('div', { style: { marginTop: 9 } },
         h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 6 } },
-          h('span', { style: { fontSize: 10, color: T.ink } }, row.label),
+          h('span', { style: { fontSize: 13, color: T.ink } }, row.label),
           h(Mono, { style: { marginLeft: 'auto', color: outside ? T.mark : T.muted } },
             `${value} · 区间 ${band[0]}–${band[1]} · ${outside ? direction : '区间内'}`)),
         h('div', { style: { height: 12, position: 'relative', marginTop: 4, borderBottom: `1px solid ${T.line}` } },
           h('span', { style: { position: 'absolute', left: `${left}%`, width: `${width}%`, top: 4, height: 5, background: T.accentSoft, borderLeft: `1px solid ${T.accent}`, borderRight: `1px solid ${T.accent}` } }),
           h('span', { style: { position: 'absolute', left: `${mark}%`, top: 0, width: 2, height: 10, background: T.mark } })))
+    }
+
+    function Scenes({ scene, choose }) {
+      return h('div', { className: 'voice-scene', role: 'group', 'aria-label': '场景' },
+        SCENE_ORDER.map(item => h('button', {
+          key: item, type: 'button', title: item, 'aria-pressed': scene === item, onClick: () => choose(item),
+        }, SCENE_LABEL[item])))
     }
 
     function MirrorSheet({ remote, sessionId, snap, onClose, onToast }) {
@@ -980,111 +1027,132 @@ window.__ModuleLoader__.load({
       const [workId, setWorkId] = React.useState(works[0]?.workId ?? '')
       const [chapter, setChapter] = React.useState(1)
       const [loadingChapter, setLoadingChapter] = React.useState(false)
+      const sequence = React.useRef(0)
+      const invalidate = () => {
+        sequence.current++
+        setLoadingChapter(false)
+        setBusy(false)
+        setResult(null)
+      }
+      const [shown, setShown] = React.useState(8)
+      const editor = React.useRef(null)
+      const locate = ({ start, end }) => {
+        const input = editor.current
+        if (!input || input.value !== text || !Number.isInteger(start) || !Number.isInteger(end) ||
+          start < 0 || end <= start || end > text.length) {
+          onToast('文本已变化，请重新对照。')
+          return
+        }
+        input.setSelectionRange(start, end)
+        input.focus({ preventScroll: true })
+        input.scrollIntoView({ block: 'center', inline: 'nearest' })
+      }
       const loadChapter = async () => {
         if (!workId) { onToast('书架里还没有作品。'); return }
+        const seq = ++sequence.current
         setLoadingChapter(true)
+        setResult(null)
+        setBusy(false)
         try {
           const loaded = await remote.chapterText(sessionId, { workId, chapter }).then(unwrap)
-          setText(loaded?.text ?? '')
+          if (sequence.current !== seq) return
+          setText((loaded?.text ?? '').replace(/\r\n?/g, '\n'))
           onToast(`已载入《${loaded?.title ?? workId}》第 ${chapter} 章`)
         } catch (error) {
-          onToast(String(error?.message ?? error))
+          if (sequence.current === seq) onToast(String(error?.message ?? error))
         } finally {
-          setLoadingChapter(false)
+          if (sequence.current === seq) setLoadingChapter(false)
         }
       }
       const run = async () => {
-        if (!text.trim()) { onToast('先粘贴一段或选一章。'); return }
+        if (!text.trim() || loadingChapter || busy) return
+        const seq = ++sequence.current
         setBusy(true)
+        setShown(8)
         try {
-          const payload = { text, scene }
-          if (result) {
-            payload.textHash = result.textHash
-            payload.profileRevision = result.profileRevision
-          }
-          const next = await remote.mirror(sessionId, payload).then(unwrap)
-          setResult(next)
+          const next = unwrap(await remote.mirror(sessionId, { text, scene, profileId: snap.profile.id }))
+          if (seq === sequence.current) setResult(next)
         } catch (error) {
-          onToast(String(error?.message ?? error))
+          if (seq === sequence.current) { setResult(null); onToast(String(error?.message ?? error)) }
         } finally {
-          setBusy(false)
+          if (seq === sequence.current) setBusy(false)
         }
       }
       const rules = new Map((snap?.profile?.rules ?? []).map((rule) => [rule.id, rule]))
       return h(Sheet, {
         kicker: 'Mirror · 对照镜', title: '对照一段', onClose,
-        footer: h('div', { style: { fontSize: 9, color: T.faint, textAlign: 'center' } }, '无总分 · 无百分比 · 无合格线 · 只在对话里改稿'),
+        footer: h('div', { style: { fontSize: 12, color: T.muted, textAlign: 'center' } }, '无总分 · 无百分比 · 无合格线 · 只在对话里改稿'),
       },
-        h('div', { style: { fontSize: 9, color: T.faint, fontFamily: T.mono, letterSpacing: '.08em', marginBottom: 4 } }, '场景'),
-        h('div', { style: { display: 'flex', border: `1px solid ${T.line}`, borderRadius: 2, overflow: 'hidden', marginBottom: 10 } },
-          SCENE_ORDER.slice(0, 4).map((item) => h('button', {
-            key: item, type: 'button', className: 'dsh-seg', onClick: () => setScene(item),
-            style: {
-              appearance: 'none', borderTop: 'none', borderLeft: 'none', flex: 1, padding: '5px 3px', cursor: 'pointer', fontFamily: T.sans, fontSize: 9.5,
-              background: scene === item ? T.accentSoft : T.card, color: scene === item ? T.accent : T.muted,
-              borderRight: `1px solid ${T.line}`,
-            },
-          }, SCENE_LABEL[item] ?? item))),
+        h('div', { style: { fontSize: 12, color: T.muted, fontFamily: T.mono, letterSpacing: '.08em', marginBottom: 4 } }, '场景'),
+        h(Scenes, { scene, choose: item => { invalidate(); setScene(item) } }),
         works.length ? h('div', { style: { display: 'flex', gap: 6, alignItems: 'center', marginBottom: 8 } },
           h('select', {
-            value: workId, onChange: (event) => setWorkId(event.target.value),
-            style: { flex: 1, minWidth: 0, border: `1px solid ${T.line}`, background: T.card, color: T.ink, fontFamily: T.sans, fontSize: 9.5, padding: '5px 6px', borderRadius: 2 },
+            value: workId, 'aria-label': '作品', onChange: (event) => { invalidate(); setWorkId(event.target.value); setChapter(1) },
+            style: { flex: 1, minWidth: 0, border: `1px solid ${T.line}`, background: T.card, color: T.ink, fontFamily: T.sans, fontSize: 12, padding: '5px 6px', borderRadius: 2 },
           }, works.map((work) => h('option', { key: work.workId, value: work.workId }, `《${work.title}》`))),
           h('input', {
-            type: 'number', min: 1, value: chapter, onChange: (event) => setChapter(Math.max(1, Number(event.target.value) || 1)),
-            style: { width: 54, border: `1px solid ${T.line}`, background: T.card, color: T.ink, fontFamily: T.mono, fontSize: 9.5, padding: '5px 6px', borderRadius: 2 },
+            type: 'number', min: 1, value: chapter, 'aria-label': '章号', onChange: (event) => { invalidate(); setChapter(Math.max(1, Number(event.target.value) || 1)) },
+            style: { width: 54, border: `1px solid ${T.line}`, background: T.card, color: T.ink, fontFamily: T.mono, fontSize: 12, padding: '5px 6px', borderRadius: 2 },
           }),
-          h(Btn, { ghost: true, onClick: loadChapter, disabled: loadingChapter, style: { padding: '5px 8px', fontSize: 9.5 } }, loadingChapter ? '载入中…' : '选这一章')) : null,
+          h(Btn, { ghost: true, onClick: loadChapter, disabled: loadingChapter, style: { padding: '5px 8px', fontSize: 12 } }, loadingChapter ? '载入中…' : '选这一章')) : null,
         h('textarea', {
-          value: text, onChange: (event) => setText(event.target.value),
+          ref: editor, value: text, 'aria-label': '待检文本', onChange: (event) => { invalidate(); setText(event.target.value) },
           placeholder: '粘贴一段待检文本……',
           style: {
             width: '100%', minHeight: 90, resize: 'vertical', border: `1px solid ${T.line}`, background: T.card,
-            color: T.ink, fontFamily: T.serif, fontSize: 11.5, lineHeight: 1.8, padding: '8px 9px', borderRadius: 2,
+            color: T.ink, fontFamily: T.serif, fontSize: 13, lineHeight: 1.8, padding: '8px 9px', borderRadius: 7,
           },
         }),
         h('div', { style: { display: 'flex', gap: 6, marginTop: 8 } },
-          h(Btn, { primary: true, onClick: run, disabled: busy, style: { flex: 1 } }, busy ? '对照中…' : '开始对照'),
-          h(Btn, { ghost: true, onClick: () => setText('') }, '清空')),
+          h(Btn, { primary: true, onClick: run, disabled: busy || loadingChapter || !text.trim(), style: { flex: 1 } }, busy ? '对照中…' : '开始对照'),
+          h(Btn, { ghost: true, onClick: () => { invalidate(); setText('') } }, '清空')),
         result ? h('div', { style: { marginTop: 14 } },
-          result.stale ? h('div', { style: { borderLeft: `2px solid ${T.mark}`, background: T.card2, padding: '6px 9px', fontSize: 9.5, color: T.mark, marginBottom: 8 } }, result.staleReason) : null,
+          result.stale ? h('div', { style: { borderLeft: `2px solid ${T.mark}`, background: T.card2, padding: '6px 9px', fontSize: 12, color: T.mark, marginBottom: 8 } }, result.staleReason) : null,
           h(SectionHead, { kicker: 'Result', title: '对照结果', action: `rev ${result.profileRevision}`, onAction: null }),
-          h('div', { style: { borderLeft: `2px solid ${T.mark}`, background: T.card2, padding: '6px 9px', fontSize: 9.2, lineHeight: 1.65, color: T.muted, marginBottom: 2 } },
+          h('div', { style: { borderLeft: `2px solid ${T.mark}`, background: T.card2, padding: '6px 9px', fontSize: 12, lineHeight: 1.65, color: T.muted, marginBottom: 2 } },
             h('b', { style: { color: T.mark } }, '没有总分 '), '下面是“和档案的区间相比”，不是好坏。偏离不等于错，可能只是这一章需要另一种写法。'),
           (result.bands ?? []).map((row) => h(MirrorBand, { key: row.metric, row })),
           h(SectionHead, { kicker: 'Findings', title: '命中与偏离', action: `${(result.findings ?? []).length} 处`, onAction: null }),
-          (result.findings ?? []).slice(0, 8).map((finding) => {
+          (result.findings ?? []).slice(0, shown).map((finding) => {
             const rule = finding.ruleId ? rules.get(finding.ruleId) : null
             return h(Card, { key: finding.id, style: { marginTop: 7, padding: '8px 10px' } },
               h('div', { style: { display: 'flex', alignItems: 'center', gap: 5 } },
                 h(Tag, { tone: rule ? 'mark' : 'muted' }, rule ? '命中' : '未匹配'),
-                h('span', { style: { fontSize: 9.2, color: T.muted } }, DETECTOR_LABEL[finding.detector] ?? finding.detector),
+                h('span', { style: { fontSize: 12, color: T.muted } }, DETECTOR_LABEL[finding.detector] ?? finding.detector),
                 h('span', { style: { flex: 1 } }),
-                h(Mono, null, `第 ${(finding.span?.start ?? 0) + 1} 字`)),
-              h('div', { style: { fontFamily: T.serif, fontSize: 11.3, lineHeight: 1.8, color: T.ink, marginTop: 4 } }, `「${finding.quote}」`),
-              h('div', { style: { fontSize: 9, color: T.muted, marginTop: 3, lineHeight: 1.6 } }, finding.why),
-              h('div', { style: { fontSize: 9, color: rule ? T.accent : T.faint, marginTop: 3 } }, rule ? `对应规则：${rule.title} · 证据 ${rule.evidence ?? 0} 条` : '找不到可追溯的来源：标“未匹配”，不把它算作命中。'))
+                finding.span ? h('button', { type: 'button', className: 'voice-link', onClick: () => locate(finding.span),
+                  title: '在上方文本框中选中命中位置' }, '定位原文') : null),
+              h('div', { style: { fontFamily: T.serif, fontSize: 13, lineHeight: 1.8, color: T.ink, marginTop: 4 } }, `「${finding.quote}」`),
+              h('div', { style: { fontSize: 12, color: T.muted, marginTop: 3, lineHeight: 1.6 } }, finding.why),
+              h('div', { style: { fontSize: 12, color: rule ? T.accent : T.muted, marginTop: 3 } }, rule ? `对应规则：${rule.title} · 证据 ${rule.evidence ?? 0} 条` : '找不到可追溯的来源：标“未匹配”，不把它算作命中。'))
           }),
-          !(result.findings ?? []).length ? h('div', { style: { fontSize: 9.5, color: T.ok, padding: '8px 0' } }, '四类命中都没有出现；区间偏离仍以对照条为准。') : null,
-          h('div', { style: { borderLeft: `2px solid ${T.accent}`, background: T.card2, padding: '6px 9px', fontSize: 9.2, lineHeight: 1.65, color: T.muted, marginTop: 10 } },
-            h('b', { style: { color: T.accent } }, '下一步 '), '把命中的句子交给 voice_polish fix:true 做定点改写；默认只报不改，改坏会回退。')) : null)
+          result.findings?.length > shown ? h(Btn, { ghost: true, onClick: () => setShown(shown + 8) }, '查看更多命中') : null,
+          !(result.findings ?? []).length ? h('div', { style: { fontSize: 12, color: T.ok, padding: '8px 0' } }, '没有发现可疑句子，仍可以查看上方的节奏区间。') : null,
+          h('div', { style: { borderLeft: `2px solid ${T.accent}`, background: T.card2, padding: '6px 9px', fontSize: 12, lineHeight: 1.65, color: T.muted, marginTop: 10 } },
+            h('b', { style: { color: T.accent } }, '下一步 '), '可在对话中指定一句请求改写，核对候选后再决定是否采用。')) : null)
     }
 
-    function BriefSheet({ remote, sessionId, onClose, onToast }) {
+    function BriefSheet({ remote, sessionId, profileId, onClose, onToast }) {
       const [scene, setScene] = React.useState('悬疑对峙')
       const [brief, setBrief] = React.useState(null)
       const [busy, setBusy] = React.useState(false)
-      const load = async (nextScene = scene) => {
+      const request = React.useRef(0)
+      const [error, setError] = React.useState('')
+      const load = async nextScene => {
+        const seq = ++request.current
         setBusy(true)
+        setBrief(null)
+        setError('')
         try {
-          setBrief(await remote.brief(sessionId, { scene: nextScene }).then(unwrap))
-        } catch (error) {
-          onToast(String(error?.message ?? error))
+          const next = unwrap(await remote.brief(sessionId, { scene: nextScene, profileId }))
+          if (request.current === seq) setBrief(next)
+        } catch (cause) {
+          if (request.current === seq) setError(String(cause?.message ?? cause))
         } finally {
-          setBusy(false)
+          if (request.current === seq) setBusy(false)
         }
       }
-      React.useEffect(() => { load(scene) }, [])
+      React.useEffect(() => { load(scene); return () => { request.current++ } }, [scene])
       const copy = async () => {
         try {
           await navigator.clipboard.writeText(brief?.markdown ?? '')
@@ -1094,14 +1162,12 @@ window.__ModuleLoader__.load({
       return h(Sheet, {
         kicker: 'Brief · 写前简报', title: '文风简报', onClose,
         footer: h('div', { style: { display: 'flex', gap: 6 } },
-          h(Btn, { primary: true, onClick: copy, disabled: !brief?.ok, style: { flex: 1 } }, '复制简报'),
+          h(Btn, { primary: true, onClick: copy, disabled: busy || !brief?.ok || !brief.markdown, style: { flex: 1 } }, '复制简报'),
           h(Btn, { ghost: true, onClick: () => load(scene), disabled: busy }, busy ? '编译中…' : '重新编译')),
       },
-        h('div', { style: { display: 'flex', border: `1px solid ${T.line}`, borderRadius: 2, overflow: 'hidden', marginBottom: 10 } },
-          ['日常过渡', '动作战斗', '悬疑对峙', '心理情感'].map((item) => h('button', {
-            key: item, type: 'button', className: 'dsh-seg', onClick: () => { setScene(item); load(item) },
-            style: { appearance: 'none', borderTop: 'none', borderLeft: 'none', flex: 1, padding: '5px 3px', cursor: 'pointer', fontFamily: T.sans, fontSize: 9.5, background: scene === item ? T.accentSoft : T.card, color: scene === item ? T.accent : T.muted, borderRight: `1px solid ${T.line}` },
-          }, SCENE_LABEL[item] ?? item))),
+        h(Scenes, { scene, choose: item => { if (scene !== item) { request.current++; setBrief(null); setBusy(true); setScene(item) } } }),
+        busy ? h('p', { role: 'status' }, '正在编译', scene, '简报…') :
+        error ? h('p', { role: 'alert' }, error, '。请重新编译。') :
         brief?.ok ? h('div', null,
           h(Card, { marked: true },
             h('div', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
@@ -1110,13 +1176,13 @@ window.__ModuleLoader__.load({
               brief.sources?.status && brief.sources.status !== 'confirmed' ? h(Tag, { tone: 'mark' }, '未确认') : null,
               h('span', { style: { flex: 1 } }),
               h(Mono, null, `${brief.chars ?? 0} / 600 字`)),
-            h('pre', { style: { margin: '8px 0 0', whiteSpace: 'pre-wrap', fontFamily: T.serif, fontSize: 11.3, lineHeight: 1.9, color: T.ink } }, brief.markdown ?? '')),
+            h('pre', { style: { margin: '8px 0 0', whiteSpace: 'pre-wrap', fontFamily: T.serif, fontSize: 14, lineHeight: 1.9, color: T.ink } }, brief.markdown ?? '')),
           (Array.isArray(brief.warnings) ? brief.warnings : []).length
-            ? h('div', { style: { borderLeft: `2px solid ${T.mark}`, background: T.card2, padding: '7px 9px', marginTop: 8, fontSize: 9.2, lineHeight: 1.65, color: T.muted } },
+            ? h('div', { style: { borderLeft: `2px solid ${T.mark}`, background: T.card2, padding: '7px 9px', marginTop: 8, fontSize: 12, lineHeight: 1.65, color: T.muted } },
               h('div', { style: { color: T.mark, fontWeight: 600, marginBottom: 3 } }, '这份简报为什么不全'),
               brief.warnings.map((warning, index) => h('div', { key: `${index}-${warning}`, style: { marginTop: index ? 3 : 0 } }, `· ${warning}`)))
             : null,
-          h('div', { style: { marginTop: 6, fontSize: 9, color: T.muted } }, `来自 ${brief.rules?.length ?? 0} 条规则 · 锚点 ${brief.anchors ?? 0} · 样段 ${brief.sample ?? 0} 字 · v${brief.sources?.profileVersion ?? '—'}`))
+          h('div', { style: { marginTop: 6, fontSize: 12, color: T.muted } }, `来自 ${brief.rules?.length ?? 0} 条规则 · 锚点 ${brief.anchors ?? 0} · 样段 ${brief.sample ?? 0} 字 · v${brief.sources?.profileVersion ?? '—'}`))
           : h(Empty, { icon: 'spark', title: brief?.message ?? '还没有可编译的简报', lines: ['先建立并确认档案，再回来生成。'] }))
     }
 
@@ -1125,40 +1191,69 @@ window.__ModuleLoader__.load({
       const [pathValue, setPathValue] = React.useState('')
       const pathRef = React.useRef(null)
       const fileRef = React.useRef(null)
+      const [over, setOver] = React.useState(false)
+      const [warning, setWarning] = React.useState('')
+      const submit = files => {
+        if (busy) return
+        if (!files.length || files.some(f => !/\.(txt|md|markdown)$/i.test(f.name))) {
+          setWarning('请拖入 TXT 或 Markdown 文件。导入目录请用“选文件夹”。')
+          return
+        }
+        if (files.length > 20) { setWarning('一次最多 20 个文件，请分批导入。'); return }
+        setWarning('')
+        onFiles(files, sourceType)
+      }
       return h(Sheet, {
         kicker: 'Import · 建立书架', title: '导入作品', onClose,
-        footer: h('div', { style: { fontSize: 9, color: T.faint, textAlign: 'center' } }, '导入与统计 0 模型 · 只有“从作品提取技法”会调用模型'),
+        footer: h('div', { style: { fontSize: 12, color: T.muted, textAlign: 'center' } }, '导入与统计均在本地完成'),
       },
-        h('div', { style: { fontSize: 9, color: T.faint, fontFamily: T.mono, letterSpacing: '.08em', marginBottom: 4 } }, '这些文本是什么'),
-        h('div', { style: { display: 'flex', border: `1px solid ${T.line}`, borderRadius: 2, overflow: 'hidden', marginBottom: 10 } },
+        h('div', { style: { fontSize: 12, color: T.muted, fontFamily: T.mono, letterSpacing: '.08em', marginBottom: 4 } }, '这些文本是什么'),
+        h('div', { style: { display: 'flex', border: `1px solid ${T.line}`, borderRadius: 7, overflow: 'hidden', marginBottom: 10 } },
           [['reference', '参考作品'], ['own', '我的旧稿']].map(([value, label]) => h('button', {
-            key: value, type: 'button', className: 'dsh-seg', onClick: () => setSourceType(value),
-            style: { appearance: 'none', borderTop: 'none', borderLeft: 'none', flex: 1, padding: '6px 4px', cursor: 'pointer', fontFamily: T.sans, fontSize: 10, background: sourceType === value ? T.accentSoft : T.card, color: sourceType === value ? T.accent : T.muted, borderRight: `1px solid ${T.line}` },
+            key: value, type: 'button', className: 'dsh-seg', disabled: busy, 'aria-pressed': sourceType === value, onClick: () => setSourceType(value),
+            style: { appearance: 'none', borderTop: 'none', borderLeft: 'none', flex: 1, padding: '6px 4px', cursor: 'pointer', fontFamily: T.sans, fontSize: 13, background: sourceType === value ? T.accentSoft : T.card, color: sourceType === value ? T.accent : T.muted, borderRight: `1px solid ${T.line}` },
           }, label))),
-        h('div', { style: { fontSize: 9, color: T.faint, lineHeight: 1.6, margin: '-4px 0 9px' } },
+        h('div', { style: { fontSize: 12, color: T.muted, lineHeight: 1.6, margin: '-4px 0 9px' } },
           sourceType === 'own'
-            ? '「我的旧稿」会额外抽出 ≤400 字的【样段】，用来学“像你”；参考作品不产样段。'
-            : '「参考作品」只学写法，产出【语感】锚点；想要【样段】，把 3–5 万字自己的旧稿按「我的旧稿」再导入。'),
-        h('div', { style: { border: `1px dashed ${T.line2}`, background: T.card, borderRadius: 2, padding: '16px 12px', textAlign: 'center' } },
-          h('div', { style: { fontFamily: T.serif, fontSize: 13 } }, '把 TXT / MD 拖进来'),
-          h('div', { style: { fontSize: 9, color: T.faint, marginTop: 4, lineHeight: 1.6 } }, '整本、多文件、文件夹都可以 · 单文件 ≤ 6 MB，一次 ≤ 20 MB'),
-          h('div', { style: { display: 'flex', justifyContent: 'center', gap: 12, marginTop: 9, fontSize: 9.5 } },
-            h('button', { type: 'button', onClick: () => onFolder(sourceType), style: linkBtn }, '选文件夹'),
-            h('button', { type: 'button', onClick: () => fileRef.current?.click(), style: linkBtn }, '选文件'),
-            h('input', { ref: fileRef, type: 'file', accept: '.txt,.md,.markdown,text/plain', multiple: true, style: { display: 'none' }, onChange: (event) => { const files = [...(event.target.files ?? [])]; event.target.value = ''; onFiles(files, sourceType) } }),
-            h('button', { type: 'button', onClick: () => pathRef.current?.focus(), style: linkBtn }, '输入路径'))),
+            ? '旧稿可以提供最多 400 字的示例，帮助写作助手保留你的笔调。'
+            : '参考作品用于学习写法，不会把原文当成你的样段。'),
+        h('div', {
+          className: 'voice-drop', 'data-over': over,
+          onDragOver: event => { event.preventDefault(); event.stopPropagation(); if (!busy) setOver(true) },
+          onDragLeave: event => { if (!event.currentTarget.contains(event.relatedTarget)) setOver(false) },
+          onDrop: event => {
+            event.preventDefault()
+            event.stopPropagation()
+            setOver(false)
+            if (Array.from(event.dataTransfer.items ?? []).some(item => item.webkitGetAsEntry?.()?.isDirectory)) {
+              setWarning('导入目录请用“选文件夹”。')
+              return
+            }
+            submit(Array.from(event.dataTransfer.files))
+          },
+        },
+          h(Icon, { name: 'folder', size: 24, style: { color: T.accent } }),
+          h('div', { style: { fontSize: 15, fontWeight: 600, margin: '6px 0' } }, busy ? '正在导入并统计…' : over ? '松开以导入' : '把 TXT 或 Markdown 文件拖进来'),
+          h('div', { className: 'voice-hint' }, '最多 20 个文件，单个 ≤ 6 MB，共 ≤ 20 MB'),
+          h('div', { className: 'voice-line', style: { justifyContent: 'center', marginTop: 14, flexWrap: 'wrap' } },
+            h(Btn, { primary: true, disabled: busy, onClick: () => fileRef.current?.click() }, '选文件'),
+            h(Btn, { disabled: busy, onClick: () => onFolder(sourceType) }, '选文件夹'),
+            h('input', { ref: fileRef, type: 'file', accept: '.txt,.md,.markdown', multiple: true, disabled: busy, style: { display: 'none' },
+              onChange: event => { const files = [...event.target.files]; event.target.value = ''; if (files.length) submit(files) } }))),
+        warning ? h('p', { role: 'alert', style: { color: T.mark } }, warning) : null,
+        h('button', { type: 'button', className: 'voice-link', onClick: () => pathRef.current?.focus(), style: { marginTop: 10 } }, '输入路径'),
         h('div', { style: { display: 'flex', gap: 6, marginTop: 10 } },
           h('input', {
-            ref: pathRef, 'aria-label': '作品路径',
-            value: pathValue, onChange: (event) => setPathValue(event.target.value), placeholder: 'D:\\小说\\参考作品.txt',
-            style: { flex: 1, border: `1px solid ${T.line}`, background: T.card, color: T.ink, fontFamily: T.mono, fontSize: 9.5, padding: '6px 8px', borderRadius: 2 },
+            ref: pathRef, 'aria-label': '作品路径', disabled: busy,
+            value: pathValue, onChange: (event) => setPathValue(event.target.value), placeholder: '粘贴作品路径',
+            style: { flex: 1, border: `1px solid ${T.line}`, background: T.card, color: T.ink, fontFamily: T.mono, fontSize: 12, padding: '6px 8px', borderRadius: 2 },
           }),
           h(Btn, { ghost: true, onClick: () => onPath(pathValue, sourceType), disabled: busy || !pathValue.trim() }, '导入')),
-        h('div', { style: { marginTop: 10, borderLeft: `2px solid ${T.mark}`, background: T.card2, padding: '6px 9px', fontSize: 9.2, lineHeight: 1.65, color: T.muted } },
+        h('div', { style: { marginTop: 10, borderLeft: `2px solid ${T.mark}`, background: T.card2, padding: '6px 9px', fontSize: 12, lineHeight: 1.65, color: T.muted } },
           h('b', { style: { color: T.mark } }, '第一次导入 '), '建议 2–3 部你认可的作品，再加 3–5 万字自己的旧稿；样本太少时，档案会明确标“低置信”。'))
     }
 
-    const linkBtn = { appearance: 'none', borderTop: 'none', borderLeft: 'none', borderRight: 'none', background: 'transparent', color: T.accent, cursor: 'pointer', fontSize: 9.5, padding: 0, fontFamily: T.sans, borderBottom: `1px solid ${T.accentSoft}` }
+    const linkBtn = { appearance: 'none', borderTop: 'none', borderLeft: 'none', borderRight: 'none', background: 'transparent', color: T.accent, cursor: 'pointer', fontSize: 12, padding: 0, fontFamily: T.sans, borderBottom: `1px solid ${T.accentSoft}` }
 
     /* ════════════════════════════════════════════════════════════════════════
      * 4. Panel
@@ -1232,23 +1327,56 @@ window.__ModuleLoader__.load({
       React.useEffect(() => {
         try { localStorage.setItem('dsh-voice-theme', theme) } catch { /* 隐私模式忽略 */ }
       }, [theme])
+      React.useEffect(() => { if (sheet) setToast(null) }, [sheet])
       const themeVars = (THEME_BY_ID.get(theme) ?? THEME_BY_ID.get('auto')).vars
 
+      const loadId = React.useRef(0)
+      const running = React.useRef(false)
+      const scroll = React.useRef(null)
+      const tabId = React.useId()
+      React.useLayoutEffect(() => { if (scroll.current) scroll.current.scrollTop = 0 }, [tab])
       const load = React.useCallback(async () => {
+        const seq = ++loadId.current
         if (!remote || !sessionId) { setPhase('error'); setError('面板服务还没挂载'); return }
-        try {
-          sync()
-          const panelResult = await remote.panel(sessionId, {}).then(unwrap)
-          setSnap(panelResult)
-          setPhase('ready')
-          setError(null)
-        } catch (cause) {
-          setPhase('error')
-          setError(String(cause?.message ?? cause))
+        // DSH restores the sidebar before the session agent on a cold start.
+        // Retry this read only. Refresh, session changes and disposal supersede it.
+        const delays = [250, 500, 1000, 2000, 3500]
+        for (let attempt = 0; seq === loadId.current; attempt++) {
+          try {
+            sync()
+            const panelResult = unwrap(await remote.panel(sessionId, {}))
+            if (seq !== loadId.current) return
+            setSnap(panelResult)
+            setPhase('ready')
+            setError(null)
+            return
+          } catch (cause) {
+            if (seq !== loadId.current) return
+            const message = String(cause?.message ?? cause)
+            if (attempt < delays.length && message.includes('会话尚未加载')) {
+              setPhase('loading')
+              await new Promise(resolve => setTimeout(resolve, delays[attempt]))
+              continue
+            }
+            setPhase('error')
+            setError(message)
+            return
+          }
         }
       }, [remote, sessionId, sync])
 
-      React.useEffect(() => { load() }, [load])
+      React.useEffect(() => {
+        load()
+        // DSH keeps background tabs mounted. Refresh when a hidden tab returns.
+        let hidden = false
+        const observer = new ResizeObserver(([entry]) => {
+          const visible = entry.contentRect.width > 0 && entry.contentRect.height > 0
+          if (visible && hidden && !running.current && !root.current?.querySelector('[role=dialog]')) load()
+          hidden = !visible
+        })
+        observer.observe(root.current)
+        return () => { observer.disconnect(); loadId.current++ }
+      }, [load])
       React.useEffect(() => {
         if (!toast) return undefined
         const timer = setTimeout(() => setToast(null), 3600)
@@ -1256,28 +1384,26 @@ window.__ModuleLoader__.load({
       }, [toast])
 
       const run = async (key, task, success) => {
+        if (running.current) return false
+        running.current = true
         setBusy(key)
         try {
           await task()
           if (success) setToast(success)
           await load()
+          return true
         } catch (cause) {
           setToast(String(cause?.message ?? cause))
+          return false
         } finally {
+          running.current = false
           setBusy(null)
         }
       }
 
       const toggleMode = () => sync(!state.manualOn)
 
-      const makeBrief = () => {
-        if (!snap?.profile) {
-          setTab('style')
-          setToast('还没有风格档案：先到「档案」页用模板建一份，再生成简报')
-          return
-        }
-        setSheet({ kind: 'brief' })
-      }
+      const makeBrief = () => setSheet({ kind: 'brief' })
       const openMirror = () => setSheet({ kind: 'mirror' })
       const openEvidence = (filter) => setSheet({ kind: 'evidence', filter: filter ?? {} })
       const openHistory = () => setSheet({ kind: 'timeline' })
@@ -1292,9 +1418,15 @@ window.__ModuleLoader__.load({
         const failures = skipped.filter(item => item.reason !== 'duplicate')
         const messages = ['导入 ' + works.length + ' 部']
         if (works.length) {
-          const stats = await remote.measureWorks(sessionId, { workIds: works.map(work => work.workId) }).then(unwrap)
-          messages.push('已统计 ' + stats.measured.filter(item => item.ok).length + ' 部')
-          setSheet(null)
+          try {
+            const stats = await remote.measureWorks(sessionId, { workIds: works.map(work => work.workId) }).then(unwrap)
+            messages.push('已统计 ' + stats.measured.filter(item => item.ok).length + ' 部')
+            const failed = stats.measured.find(item => !item.ok)
+            if (failed) messages.push('部分统计失败，请重新统计。' + failed.error)
+          } catch {
+            messages.push('统计中断，可在书架重新统计')
+          }
+          setSheet(prev => prev?.kind === 'import' ? null : prev)
         }
         if (skipped.length > failures.length) messages.push('重复 ' + (skipped.length - failures.length) + ' 部')
         if (failures.length) messages.push('失败 ' + failures.length + ' 部，' + (failures[0].message || failures[0].reason))
@@ -1310,7 +1442,7 @@ window.__ModuleLoader__.load({
       const importFiles = (files, sourceType) => run('import-files', async () => {
         const list = []
         let total = 0
-        for (const file of files.slice(0, 20)) {
+        for (const file of files) {
           if (file.size > 6_000_000) throw new Error(`${file.name} 超过 6 MB；大文件请用「选文件夹」导入。`)
           total += file.size
           if (total > 20_000_000) throw new Error('一次最多约 20 MB；请分批。')
@@ -1328,13 +1460,15 @@ window.__ModuleLoader__.load({
         await showImported(result)
       })
 
-      const measureWorks = (workIds) => run('measure', async () => {
+      const measureWorks = (workIds) => run(workIds[0], async () => {
         const result = await remote.measureWorks(sessionId, { workIds }).then(unwrap)
-        setToast(`统计完成 ${(result?.measured ?? []).filter((item) => item.ok).length} 部`)
+        const failure = result.measured.find(item => !item.ok)
+        setToast(failure ? '统计失败，' + failure.error : `统计完成 ${result.measured.length} 部`)
       }, null)
 
       const removeWork = (workId) => run('remove', async () => {
         const result = await remote.removeWork(sessionId, { workId }).then(unwrap)
+        setSheet(prev => prev?.kind === 'remove' ? null : prev)
         setToast(`已移除《${result?.title ?? workId}》`)
       }, null)
 
@@ -1345,139 +1479,150 @@ window.__ModuleLoader__.load({
       }, null)
 
       const saveWeights = (blend) => run('weights', async () => {
-        await remote.saveWeights(sessionId, { blend: { global: blend } }).then(unwrap)
+        await remote.saveWeights(sessionId, { book: snap.book, profileId: snap.profile.id, expectedRevision: snap.profile.revision, blend: { global: blend } }).then(unwrap)
       }, '权重已保存，下一次简报生效')
 
       const extractTechniques = () => run('extract', async () => {
-        const result = await remote.extractTechniques(sessionId, { mode: 'quick' }).then(unwrap)
+        const result = await remote.extractTechniques(sessionId, {
+          mode: 'quick', book: snap.book, profileId: snap.profile.id, workIds: snap.works.map(w => w.workId),
+        }).then(unwrap)
+        setSheet(prev => prev?.kind === 'extract' ? null : prev)
         if (result?.added) { setToast(`提取 ${result.added} 张候选技法，去「学习」确认`); setTab('learn') }
         else setToast(result?.accepted === 0 ? '没有提取到可用技法（引文没通过校验）' : '没有新增技法')
       }, null)
 
       const accept = (candidate) => run('accept', async () => {
-        await remote.acceptCandidate(sessionId, { candidateId: candidate.id }).then(unwrap)
+        await remote.acceptCandidate(sessionId, { book: snap.book, profileId: snap.profile.id, candidateId: candidate.id }).then(unwrap)
       }, '已写进档案')
 
       const reject = (candidate) => run('reject', async () => {
-        await remote.rejectCandidate(sessionId, { candidateId: candidate.id }).then(unwrap)
+        await remote.rejectCandidate(sessionId, { book: snap.book, candidateId: candidate.id }).then(unwrap)
       }, '已忽略')
 
+      const setRule = (rule, status) => run('rule', async () => {
+        unwrap(await remote.setRuleStatus(sessionId, { book: snap.book, profileId: snap.profile.id, ruleId: rule.id, status, expectedRevision: snap.profile.revision }))
+      }, status === 'confirmed' ? '技法已确认' : '已忽略该技法')
+
+      const ready = phase === 'ready'
+      const profile = snap?.profile
+      const totalPending = (snap?.pending?.length ?? 0) + (profile?.rules.filter(rule => rule.status === 'candidate').length ?? 0)
       const tabs = [
         ['shelf', '书架', 'book', snap?.works?.length ?? 0],
         ['style', '档案', 'sliders', snap?.profile?.rules?.filter((rule) => rule.status === 'confirmed').length ?? 0],
-        ['learn', '学习', 'spark', snap?.pending?.length ?? 0],
+        ['learn', '学习', 'spark', totalPending],
       ]
 
       const body = phase === 'loading'
-        ? h('div', { style: { padding: 18, fontFamily: T.mono, fontSize: 9.5, color: T.muted } }, '读取中…')
-        : phase === 'error'
-          ? h(Empty, { icon: 'alert', title: '面板读取失败', lines: [error || '未知错误', '点右上角刷新重试。'] })
+        ? h('p', { role: 'status' }, '正在读取书架…')
+        : !ready
+          ? h(Empty, { icon: 'alert', title: '面板读取失败', lines: [error], action: '重新尝试', onAction: load })
           : tab === 'shelf'
-            ? h(ShelfTab, { snap, onImport: openImport, onRemove: removeWork, onMeasure: measureWorks, busy: busy === 'measure', onEvidence: openEvidence })
+            ? h(ShelfTab, { snap, onImport: openImport, onRemove: work => setSheet({ kind: 'remove', work }), onMeasure: measureWorks, busy, onEvidence: openEvidence })
             : tab === 'style'
               ? h(ProfileTab, {
-                snap, onBrief: makeBrief, briefBusy: busy === 'brief' || busy === 'create',
-                onCreateProfile: createProfile, onSaveWeights: saveWeights, saving: busy === 'weights',
-                onExtract: extractTechniques, extracting: busy === 'extract',
-                onMirror: openMirror, onEvidence: openEvidence, onHistory: openHistory,
-                onRules: openRules,
-                onPersonas: openPersonas,
-                onReader: openReader,
+                snap, onSaveWeights: saveWeights, saving: !!busy, onImport: openImport,
+                onExtract: snap.works.length ? () => setSheet({ kind: 'extract' }) : null, onLearn: () => setTab('learn'),
+                onEvidence: openEvidence, onHistory: openHistory, onRules: openRules, onPersonas: openPersonas, onReader: openReader,
               })
-              : h(LearnTab, { snap, onAccept: accept, onReject: reject, onHistory: openHistory })
+              : h(LearnTab, { snap, onAccept: accept, onReject: reject, onSetRule: setRule, onEvidence: openEvidence, onHistory: openHistory, busy })
 
+      const navigate = (event, index) => {
+        const next = { ArrowLeft: (index + tabs.length - 1) % tabs.length, ArrowRight: (index + 1) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key]
+        if (next == null) return
+        event.preventDefault()
+        setTab(tabs[next][0])
+        event.currentTarget.parentNode.children[next].focus()
+      }
+      const confirmSheet = sheet?.kind === 'remove' || sheet?.kind === 'extract'
+      const removing = sheet?.kind === 'remove'
+      const close = () => setSheet(null)
+      const colors = { ...themeVars, colorScheme: theme === 'auto' ? 'inherit' : theme === 'dark' ? 'dark' : 'light' }
       return h('div', {
         ref: root, className: 'dsh-voice-panel',
-        style: {
-          ...themeVars,
-          position: 'relative', display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0,
-          background: T.bg, color: T.ink, fontFamily: T.sans, fontSize: 12, overflow: 'hidden',
-        },
+        style: { ...colors, position: 'relative', height: '100%', minHeight: 0, background: T.bg, color: T.ink, fontFamily: T.sans, fontSize: 13, overflow: 'hidden' },
       },
         h('style', null, PANEL_CSS),
-        h('div', { style: { padding: '15px 16px 0' } },
-          h('div', { style: { display: 'flex', alignItems: 'center', gap: 7 } },
-            h(Mono, { style: { letterSpacing: '.18em', color: T.faint } }, 'COMPOSING ROOM · 排字房'),
-            h('span', { style: { flex: 1, height: 1, background: T.line } })),
-          h('div', { style: { display: 'flex', alignItems: 'flex-start', gap: 8, marginTop: 8 } },
-            h('div', { style: { flex: 1, minWidth: 0 } },
-              h('div', { style: { fontFamily: T.serif, fontSize: 20, lineHeight: 1.15, letterSpacing: '.02em', fontWeight: 600 } }, '风格工作室'),
-              h('div', { style: { fontSize: 9.8, color: T.muted, marginTop: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
-                `《${snap?.book ?? '—'}》 · ${snap?.works?.length ?? 0} 部作品 · 档案 v${snap?.profile?.version ?? '—'}`),
-              h(Mono, { style: { marginTop: 4, color: T.faint, fontSize: 8.4, letterSpacing: '.04em' } },
-                `WORKS ${snap?.works?.length ?? 0} · CHAPTERS ${(snap?.works ?? []).reduce((sum, work) => sum + (Number(work.chapters) || 0), 0)} · ${((snap?.works ?? []).reduce((sum, work) => sum + (Number(work.chars) || 0), 0) / 10000).toFixed(1)} 万字 · REV ${snap?.revision ?? '—'}`)),
-            h('select', {
-              value: theme, onChange: (event) => setTheme(event.target.value),
-              title: '底色', 'aria-label': '底色',
-              style: {
-                appearance: 'none', cursor: 'pointer', border: `1px solid ${T.line}`, background: 'transparent',
-                color: T.muted, borderRadius: 999, padding: '3px 6px', fontFamily: T.sans, fontSize: 8.6,
-              },
-            }, THEME_OPTIONS.map((option) => h('option', { key: option.id, value: option.id }, option.label))),
-            h('button', {
-              type: 'button', onClick: toggleMode, disabled: !state || saving || controlled,
-              title: controlled ? '由故事总控管理' : '切换 /voice on | off',
-              'aria-pressed': mode, 'aria-label': controlled ? '总控下的创作风格' : '创作风格开关',
-              style: {
-                appearance: 'none', cursor: controlled || !state || saving ? 'default' : 'pointer', whiteSpace: 'nowrap', border: `1px solid ${mode ? T.ok : T.line}`, background: mode ? T.card2 : 'transparent',
-                color: mode ? T.ok : T.muted, borderRadius: 999, padding: '3px 8px', fontFamily: T.mono, fontSize: 9, display: 'inline-flex', alignItems: 'center', gap: 4,
-              },
-            }, h('i', { style: { width: 5, height: 5, borderRadius: 99, background: mode ? T.ok : T.faint } }),
-            controlled ? '总控 · ' : '', state ? (mode ? '开' : '关') : '—'),
-            h(IconBtn, { icon: 'refresh', onClick: load, title: '重新读取' })),
-          h('div', {
-            role: 'tablist', 'aria-label': '创作风格分页',
-            style: {
-              display: 'flex', gap: 2, background: T.card2, border: `1px solid ${T.line}`,
-              borderRadius: 999, padding: 2, marginTop: 12,
-            },
-          },
-            tabs.map(([id, label, icon, count]) => h('button', {
-              key: id, type: 'button', role: 'tab', 'aria-selected': tab === id, className: 'dsh-tab', onClick: () => setTab(id),
-              style: {
-                appearance: 'none', flex: 1, cursor: 'pointer', fontFamily: T.sans, fontSize: 10.4,
-                color: tab === id ? T.accentInk : T.muted, padding: '5px 3px', borderRadius: 999,
-                background: tab === id ? T.accent : 'transparent', border: 0,
-                display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 4,
-              },
-            }, h(Icon, { name: icon, size: 12, style: { opacity: tab === id ? 1 : 0.65 } }), label,
-              count ? h(Mono, { style: { color: tab === id ? T.accentInk : T.accent, fontSize: 8.2 } }, count) : null)))),
-        h('div', { style: { flex: 1, minHeight: 0, overflow: 'auto', padding: '0 16px 12px' } },
-          controlled ? h('div', {
-            style: { marginTop: 10, borderLeft: `2px solid ${T.line2}`, background: T.card2, padding: '6px 9px', fontSize: 10, lineHeight: 1.65, color: T.ink },
-          }, `故事总控管理本会话，输入 ${mode ? '/cue off 关闭' : '/cue on 开启'}。`,
-          h('button', { type: 'button', onClick: toggleMode, disabled: saving, 'aria-pressed': state.manualOn,
-            title: '只在未加载故事总控时生效', style: linkBtn }, `独立偏好 · ${state.manualOn ? '开' : '关'}`))
-            : mode ? null : h('div', {
-            style: { marginTop: 10, borderLeft: `2px solid ${T.mark}`, background: T.card2, padding: '6px 9px', fontSize: 9.3, lineHeight: 1.6, color: T.mark },
-          }, state ? '创作风格已关，voice_* 工具在本会话中不可见。点右上角「关」开启。'
-            : '正在确认创作风格状态，暂时无法切换。'),
-          body),
-        h('div', { style: { borderTop: `1px solid ${T.line}`, padding: '9px 16px 11px', background: T.bg } },
-          h('div', { style: { display: 'flex', gap: 6 } },
-            h(Btn, { primary: true, onClick: makeBrief, title: snap?.profile ? '生成写前简报' : '还没有档案；点击去「档案」页建一份', style: { flex: 1 } }, h(Icon, { name: 'spark', size: 13 }), '生成文风简报'),
-            h(Btn, { ghost: true, onClick: openMirror }, '对照一段')),
-          h('div', { style: { marginTop: 6, fontSize: 8.6, fontFamily: T.mono, color: T.faint, textAlign: 'center', letterSpacing: '.03em' } }, '写前 600 字 · 写后定位 · 只改命中那一句')),
-        sheet ? (sheet.kind === 'brief' ? h(BriefSheet, { remote, sessionId, onClose: () => setSheet(null), onToast: setToast })
-          : sheet.kind === 'mirror' ? h(MirrorSheet, { remote, sessionId, snap, onClose: () => setSheet(null), onToast: setToast })
-            : sheet.kind === 'evidence' ? h(EvidenceSheet, { snap, filter: sheet.filter, onClose: () => setSheet(null), remote, sessionId, onToast: setToast })
-              : sheet.kind === 'timeline' ? h(TimelineSheet, { snap, onClose: () => setSheet(null) })
-                : sheet.kind === 'rules' ? h(RulesSheet, { snap, onClose: () => setSheet(null), remote, sessionId, onChanged: load, onToast: setToast })
-                  : sheet.kind === 'personas' ? h(PersonaSheet, { snap, onClose: () => setSheet(null), remote, sessionId, onChanged: load, onToast: setToast })
-                    : sheet.kind === 'reader' ? h(ReaderSheet, { snap, onClose: () => setSheet(null), remote, sessionId, onChanged: load, onToast: setToast })
-                      : h(ImportSheet, { onClose: () => setSheet(null), onFolder: importFolder, onFiles: importFiles, onPath: importPath, busy: Boolean(busy) })) : null,
+        h('div', { className: 'voice-base', style: { display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 } },
+          h('div', { style: { padding: '14px 14px 0', background: T.card, borderBottom: `1px solid ${T.line}` } },
+            h('div', { className: 'voice-line', style: { flexWrap: 'wrap' } },
+              h('strong', { style: { flex: 1, fontSize: 17, minWidth: 90 } }, '风格工作室'),
+              h('select', {
+                value: theme, onChange: e => setTheme(e.target.value), title: '底色', 'aria-label': '底色',
+                style: { cursor: 'pointer', background: T.card, border: `1px solid ${T.line}`, color: T.muted, borderRadius: 7, padding: '3px 5px', fontSize: 12 },
+              }, THEME_OPTIONS.map(option => h('option', { key: option.id, value: option.id }, option.label))),
+              h(IconBtn, { icon: 'refresh', onClick: load, title: '重新读取', size: 16 })),
+            h('div', { className: 'voice-line', style: { margin: '10px 0 6px', flexWrap: 'wrap' } },
+              h('div', { style: { flex: 1, minWidth: 70, color: T.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 12 }, title: snap?.book },
+                snap?.book || '正在读取…'),
+              h('button', {
+                type: 'button', onClick: toggleMode, disabled: !state || saving || controlled,
+                title: controlled ? '由故事总控管理' : '控制本会话的写作工具，不影响本地书架',
+                'aria-pressed': mode, 'aria-label': controlled ? '总控下的创作风格' : '创作风格开关',
+                className: 'voice-line',
+                style: { cursor: controlled || !state || saving ? 'default' : 'pointer', border: 0, borderRadius: 7, padding: '5px 8px',
+                  fontSize: 12, fontFamily: T.sans, fontWeight: 600, background: mode ? T.accentSoft : T.card2, color: mode ? T.accent : T.muted },
+              }, saving ? '切换中…' : state ? (controlled ? '总控' : '会话工具') + (mode ? '已开' : '已关') : '正在连接',
+              h('span', { 'aria-hidden': true, style: { display: 'flex', alignItems: 'center', justifyContent: mode ? 'flex-end' : 'flex-start', width: 28, height: 16, padding: 2, background: mode ? T.accent : T.muted, borderRadius: 10 } },
+                h('span', { style: { width: 12, height: 12, background: T.card, borderRadius: 10 } })))),
+            h('div', { role: 'tablist', 'aria-label': '创作风格分页', style: { display: 'flex', gap: 6 } },
+              tabs.map(([id, label, icon, count], index) => h('button', {
+                key: id, id: tabId + id, type: 'button', role: 'tab', 'aria-controls': tabId + 'body',
+                'aria-selected': tab === id, tabIndex: tab === id ? 0 : -1, className: 'dsh-tab',
+                onClick: () => setTab(id), onKeyDown: event => navigate(event, index),
+                style: { flex: 1, cursor: 'pointer', fontFamily: T.sans, fontSize: 13, fontWeight: tab === id ? 600 : 400,
+                  color: tab === id ? T.accent : T.muted, background: 'transparent', padding: '10px 0', border: 0,
+                  borderBottom: `2px solid ${tab === id ? T.accent : 'transparent'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 },
+              }, h(Icon, { name: icon, size: 16 }), label, count ? h('span', { style: { fontSize: 12, fontVariantNumeric: 'tabular-nums', color: id === 'learn' ? T.mark : 'inherit' } }, count) : null)))),
+          h('div', { ref: scroll, className: 'voice-main', role: 'tabpanel', tabIndex: 0, id: tabId + 'body', 'aria-labelledby': tabId + tab },
+            controlled ? h('div', { className: 'voice-hint', style: { marginTop: 10 } },
+              '本会话由故事总控管理，输入 ', mode ? '/cue off 关闭。' : '/cue on 开启。',
+              h('button', { type: 'button', onClick: toggleMode, disabled: saving, 'aria-pressed': state.manualOn, className: 'voice-link',
+                title: '只在未加载故事总控时生效' }, '独立偏好 · ', state.manualOn ? '开' : '关'))
+              : !mode ? h('div', { className: 'voice-hint', style: { marginTop: 10 } }, state ? '书架和本地对照仍可用。开启会话工具后，AI 才能在对话中调用它们。' : '正在连接会话工具，可点右上角刷新。') : null,
+            busy === 'extract' || busy?.startsWith('import-') ? h('div', { role: 'status', className: 'voice-hint' },
+              busy === 'extract' ? '正在提取技法，关闭面板不会取消模型调用。' : '正在导入并统计作品…') : null,
+            body),
+          ready && (profile || snap.works.length) ? h('div', { style: { borderTop: `1px solid ${T.line}`, padding: '12px 14px', background: T.card } },
+            profile ? h('div', { className: 'voice-line voice-actions' },
+              h(Btn, { primary: true, onClick: makeBrief, style: { flex: 1.25 } }, h(Icon, { name: 'spark', size: 16 }), '生成文风简报'),
+              h(Btn, { onClick: openMirror, style: { flex: 1 } }, h(Icon, { name: 'search', size: 16 }), '对照一段'))
+              : h(Btn, { primary: true, onClick: tab === 'style' ? createProfile : () => setTab('style'), disabled: !!busy, style: { width: '100%' } },
+                busy === 'create' ? '建档中…' : tab === 'style' ? '建立并确认档案' : '下一步，建立文风档案', h(Icon, { name: 'arrow' }))) : null),
+        confirmSheet ? h(Sheet, {
+          kicker: removing ? '书架管理' : '模型调用', title: removing ? '从书架移除？' : '从作品提取技法？', onClose: close,
+          footer: h('div', { className: 'voice-line' },
+            h(Btn, { onClick: close, disabled: !!busy }, '取消'),
+            h(Btn, { primary: true, disabled: !!busy, onClick: removing ? () => removeWork(sheet.work.workId) : extractTechniques,
+              style: { flex: 1, ...(removing ? { background: T.block, color: '#fff', borderColor: T.block } : {}) } },
+              busy ? '处理中…' : removing ? '确认移除' : '确认调用模型')),
+        }, busy ? h('p', { role: 'status' }, '正在处理，关闭此页不会取消请求。') : removing
+          ? h('p', null, '将删除《', sheet.work.title, '》在书架中的副本、分章与统计。原文件保留，已有档案中的引文可能无法回查。')
+          : h('div', null,
+            h('p', null, '将从下列 ', snap.works.length, ' 部作品取样，发送给宿主配置的模型，可能产生费用。提取结果需要你逐条确认。'),
+            snap.works.map(w => h('div', { key: w.workId, className: 'voice-hint' }, roleName(w.sourceType), ' · 《', w.title, '》')))) :
+        sheet ? (sheet.kind === 'brief' ? h(BriefSheet, { remote, sessionId, profileId: profile.id, onClose: close, onToast: setToast })
+          : sheet.kind === 'mirror' ? h(MirrorSheet, { remote, sessionId, snap, onClose: close, onToast: setToast })
+            : sheet.kind === 'evidence' ? h(EvidenceSheet, { snap, filter: sheet.filter, onClose: close, remote, sessionId, onToast: setToast })
+              : sheet.kind === 'timeline' ? h(TimelineSheet, { snap, onClose: close })
+                : sheet.kind === 'rules' ? h(RulesSheet, { snap, onClose: close, remote, sessionId, onChanged: load, onToast: setToast })
+                  : sheet.kind === 'personas' ? h(PersonaSheet, { snap, onClose: close, remote, sessionId, onChanged: load, onToast: setToast })
+                    : sheet.kind === 'reader' ? h(ReaderSheet, { snap, onClose: close, remote, sessionId, onChanged: load, onToast: setToast })
+                      : h(ImportSheet, { onClose: close, onFolder: importFolder, onFiles: importFiles, onPath: importPath, busy: Boolean(busy) })) : null,
         h(Toast, { text: toast }))
     }
 
     function VoiceOpenButton({ open }) {
+      const [failed, setFailed] = React.useState(false)
+      const launch = async () => {
+        try { await open(); setFailed(false) }
+        catch { setFailed(true) }
+      }
       return h('button', {
-        type: 'button', onClick: open,
-        style: {
-          appearance: 'none', border: `1px solid ${T.line}`, background: 'transparent', color: T.muted,
-          borderRadius: 2, padding: '3px 8px', fontSize: 11, lineHeight: '18px', cursor: 'pointer',
-          fontFamily: T.sans, marginRight: 6, display: 'inline-flex', alignItems: 'center', gap: 4,
-        },
-      }, h(Icon, { name: 'pen', size: 13 }), '创作风格')
+        type: 'button', onClick: launch, title: failed ? '打开失败，请从右侧栏的开始页进入创作风格' : '打开创作风格侧栏',
+        style: { appearance: 'none', border: `1px solid ${T.line}`, background: T.accentSoft, color: T.accent,
+          borderRadius: 8, padding: '5px 10px', minHeight: 32, fontSize: 13, fontWeight: 500, lineHeight: '20px', cursor: 'pointer',
+          WebkitAppRegion: 'no-drag', whiteSpace: 'nowrap', fontFamily: T.sans, marginRight: 6, display: 'inline-flex', alignItems: 'center', gap: 6 },
+      }, h(Icon, { name: 'pen', size: 17 }), failed ? '打开失败，重试' : '创作风格')
     }
 
     /* ════════════════════════════════════════════════════════════════════════
@@ -1490,19 +1635,39 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots', 'remote'],
       async apply(ctx) {
-        let remote = null
-        try {
-          const dispose = await ctx.remote.$mount(TYPERT_REMOTE)
-          remote = ctx.get('remote.voiceStudio') ?? null
-          if (typeof dispose === 'function') {
-            ctx.effect(() => () => {
-              try { dispose() } catch { /* already gone */ }
-            })
+        // A failed initial mount must be recoverable from the sidebar. Share
+        // one in-flight connection, but never replay a failed write.
+        let connecting = null
+        let mounted = false
+        let disposed = false
+        let release
+        ctx.effect(() => () => {
+          disposed = true
+          release?.()
+        })
+        const connect = async () => {
+          if (disposed) throw new Error('创作风格已卸载。')
+          if (mounted) {
+            const service = ctx.get('remote.voiceStudio')
+            if (service) return { service }
+            release?.()
+            mounted = false
+            release = null
           }
-          if (!remote) console.error('[novel-voice] remote.voiceStudio 未注册')
-        } catch (error) {
-          console.error('[novel-voice] remote mount 失败', error)
+          const cleanup = await ctx.remote.$mount(TYPERT_REMOTE)
+          const service = !disposed && ctx.get('remote.voiceStudio')
+          if (!service) {
+            if (typeof cleanup === 'function') cleanup()
+            throw new Error('创作风格服务尚未就绪，请重试。')
+          }
+          mounted = true
+          release = typeof cleanup === 'function' ? cleanup : null
+          return { service }
         }
+        const getService = () => connecting ??= connect().finally(() => { connecting = null })
+        const remote = Object.fromEntries(TYPERT_REMOTE.descriptors.map(({ method }) => [
+          method, async (...args) => (await getService()).service[method](...args),
+        ]))
 
         const seat = ctx.inject(['sidebarRightTabs', 'sidebarRight'], (scoped) => {
           const tabs = scoped.get('sidebarRightTabs')
@@ -1522,7 +1687,7 @@ window.__ModuleLoader__.load({
               id: TAB_ID,
               order: 12,
               title: () => TAB_TITLE,
-              description: () => '导入作品、编译文风简报、看档案与待确认',
+              description: () => '导入旧稿，写前生成简报，写后对照段落',
             }],
           }), 'novel-voice: tab type')
 
@@ -1537,9 +1702,7 @@ window.__ModuleLoader__.load({
               id: 'dsh-novel-voice-open',
               order: 36,
               inject: () => ({
-                open: () => {
-                  try { right.openTab(TAB_KIND) } catch (error) { console.error('[novel-voice] openTab 失败', error) }
-                },
+                open: () => right.openTab(TAB_KIND),
               }),
             },
             VoiceOpenButton,

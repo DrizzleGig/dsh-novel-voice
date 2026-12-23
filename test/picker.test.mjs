@@ -27,7 +27,7 @@ test('picker：browse 后端给出可执行的替代路径', async () => {
   const picker = { capability: () => ({ kind: 'browse', list() {}, createDirectory() {} }) }
   await assert.rejects(() => pickDirectory(picker), (error) => {
     assert.equal(error.code, 'picker-browse')
-    assert.match(error.message, /浏览器选择文件|输入路径/)
+    assert.match(error.message, /选文件.*输入路径/)
     return true
   })
 })
